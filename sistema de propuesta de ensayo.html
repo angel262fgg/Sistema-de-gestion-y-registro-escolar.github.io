@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGest Pro v5 — Sistema de Gestión Educativa</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ════════════════════════════════════════
+   CSS VARIABLES — PARCHMENT PALETTE
+════════════════════════════════════════ */
+:root {
+  --bg:#f4efe6; --bg2:#ece6d8; --bg3:#e1d9c8; --bg4:#d5ccb8;
+  --parch:#faf7f0; --cream:#f7f3ea; --ivory:#fdfbf6;
+  --card:#f9f6ef; --card2:#f3efe5;
+  --sb:#18150f; --sb2:#221e16; --sb3:#2e2819;
+  --top:rgba(249,246,239,0.95);
+  --ink:#17140e; --ink2:#3a3020; --ink3:#6a5c45;
+  --ghost:#a8977e; --ghost2:#c2b09a; --ghost3:#d8caB4;
+  --line:rgba(88,65,35,0.09); --line2:rgba(88,65,35,0.18); --line3:rgba(88,65,35,0.28);
+  --gold:#b58822; --gold2:#d4a535; --gold3:#e8c060; --gold-bg:rgba(181,136,34,0.09);
+  --sage:#3d7a50; --sage2:#4e9564; --sage-bg:rgba(61,122,80,0.09);
+  --rust:#b04030; --rust2:#cc5040; --rust-bg:rgba(176,64,48,0.09);
+  --slate:#325878; --slate2:#3e6e96; --slate-bg:rgba(50,88,120,0.09);
+  --plum:#68386a; --plum-bg:rgba(104,56,106,0.09);
+  --teal:#267070; --teal-bg:rgba(38,112,112,0.09);
+  --amber:#a06020; --amber-bg:rgba(160,96,32,0.09);
+  --fd:'Playfair Display',Georgia,serif;
+  --fb:'Crimson Pro',Georgia,serif;
+  --fm:'DM Mono','Courier New',monospace;
+  --s1:0 1px 3px rgba(50,30,5,.07),0 1px 2px rgba(50,30,5,.05);
+  --s2:0 3px 12px rgba(50,30,5,.09),0 1px 4px rgba(50,30,5,.06);
+  --s3:0 8px 28px rgba(50,30,5,.12),0 3px 10px rgba(50,30,5,.07);
+  --s4:0 20px 60px rgba(50,30,5,.16),0 6px 18px rgba(50,30,5,.09);
+  --wsb:268px; --htop:56px;
+  --rad:4px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden;font-size:15px;line-height:1.55}
+
+/* grain overlay */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='.022'/%3E%3C/svg%3E");pointer-events:none;z-index:9998;opacity:.5}
+
+/* ════ LOGIN ════ */
+#login{position:fixed;inset:0;background:var(--sb);display:flex;align-items:center;justify-content:center;z-index:9000;transition:opacity .9s ease,transform .9s ease}
+#login.out{opacity:0;transform:scale(1.05);pointer-events:none;visibility:hidden;display:none!important}
+.l-bg{position:absolute;inset:0;overflow:hidden;opacity:.06}
+.l-bg svg{width:100%;height:100%}
+.l-box{position:relative;z-index:2;width:440px;max-width:93vw;background:var(--parch);border-radius:var(--rad);padding:44px 40px;box-shadow:var(--s4);border-top:3px solid var(--gold);animation:popIn .75s cubic-bezier(.16,1,.3,1) both}
+@keyframes popIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.l-crest{text-align:center;margin-bottom:22px}
+.l-gem{width:60px;height:60px;border-radius:50%;background:linear-gradient(145deg,var(--gold3),var(--gold));display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:11px;box-shadow:0 4px 20px rgba(181,136,34,.35)}
+.l-sname{font-family:var(--fd);font-size:16px;font-weight:600;color:var(--ink);line-height:1.35}
+.l-sname span{display:block;font-size:11px;font-weight:400;color:var(--ink3);font-family:var(--fm);letter-spacing:.4px;margin-top:4px}
+.l-div{height:1px;background:linear-gradient(90deg,transparent,var(--line3),transparent);margin:18px 0}
+.l-title{font-family:var(--fd);font-size:21px;font-weight:700;color:var(--ink);margin-bottom:18px;text-align:center;letter-spacing:-.3px}
+.fg{margin-bottom:12px}
+.fl{display:block;font-size:9.5px;font-weight:500;color:var(--ink3);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:5px;font-family:var(--fm)}
+.fi,.fs{width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--ink);border-radius:var(--rad);padding:9px 12px;font-size:13.5px;font-family:var(--fb);outline:none;transition:border .2s,box-shadow .2s,background .2s}
+.fi:focus,.fs:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(181,136,34,.12);background:var(--ivory)}
+.fi::placeholder{color:var(--ghost)}
+.fs{appearance:none;cursor:pointer}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.l-btn{width:100%;margin-top:8px;padding:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;border:none;border-radius:var(--rad);font-family:var(--fd);font-size:15px;font-weight:700;cursor:pointer;transition:all .25s;box-shadow:0 4px 16px rgba(181,136,34,.38);letter-spacing:.3px}
+.l-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(181,136,34,.48)}
+.l-foot{text-align:center;margin-top:14px;font-size:10.5px;color:var(--ghost);font-family:var(--fm)}
+
+/* ════ APP ════ */
+#app{display:none}
+#app.on{display:block}
+
+/* SIDEBAR */
+.sb{position:fixed;top:0;left:0;width:var(--wsb);height:100vh;background:var(--sb);display:flex;flex-direction:column;z-index:300;overflow:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.sb::after{content:'';position:absolute;top:0;right:0;width:1px;height:100%;background:linear-gradient(to bottom,transparent,rgba(181,136,34,.22) 25%,rgba(181,136,34,.22) 75%,transparent)}
+.sb-hd{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.05)}
+.sb-logo{display:flex;align-items:flex-start;gap:11px}
+.sb-gem{width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,var(--gold3),var(--gold));display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;box-shadow:0 2px 12px rgba(181,136,34,.32)}
+.sb-sn{font-family:var(--fd);font-size:12.5px;font-weight:600;color:#f0e8d5;line-height:1.35}
+.sb-ss{font-family:var(--fm);font-size:9px;color:rgba(181,136,34,.6);margin-top:3px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 9px}
+.sb-nav::-webkit-scrollbar{width:2px}
+.sb-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.07)}
+.nsec{font-family:var(--fm);font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(181,136,34,.4);padding:10px 10px 4px;display:block}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:var(--rad);cursor:pointer;transition:all .15s;font-size:13px;color:rgba(240,232,213,.48);margin-bottom:1px;font-family:var(--fb);font-weight:400;position:relative}
+.ni:hover{background:rgba(255,255,255,.045);color:rgba(240,232,213,.8)}
+.ni.on{background:rgba(181,136,34,.13);color:var(--gold2);border-left:2px solid var(--gold);padding-left:7px}
+.ni.on .nico{opacity:1}
+.nico{font-size:13px;width:17px;text-align:center;flex-shrink:0;opacity:.55}
+.nnb{margin-left:auto;background:var(--gold);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;font-family:var(--fm);min-width:17px;text-align:center}
+.sb-ft{padding:12px;border-top:1px solid rgba(255,255,255,.05)}
+.uc{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--rad);background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.055);cursor:pointer;transition:all .2s}
+.uc:hover{background:rgba(255,255,255,.065)}
+.uav{width:31px;height:31px;border-radius:50%;background:linear-gradient(145deg,var(--gold3),var(--gold));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;font-family:var(--fd);flex-shrink:0}
+.un{font-size:11.5px;font-weight:500;color:rgba(240,232,213,.84);line-height:1.2}
+.ur{font-size:9px;color:rgba(181,136,34,.58);font-family:var(--fm);margin-top:1px}
+.ux{margin-left:auto;font-size:13px;color:rgba(240,232,213,.22);transition:color .2s}
+.uc:hover .ux{color:var(--rust)}
+
+/* MAIN */
+.main{margin-left:var(--wsb);min-height:100vh}
+.top{height:var(--htop);background:var(--top);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:11px;position:sticky;top:0;z-index:200;box-shadow:var(--s1)}
+.tl{flex:1;display:flex;align-items:center;gap:11px;min-width:0}
+.tt{font-family:var(--fd);font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.2px;white-space:nowrap}
+.tc{font-size:11px;color:var(--ghost);font-family:var(--fm);white-space:nowrap}
+.tc::before{content:'/';margin-right:5px;color:var(--ghost2)}
+.sw{position:relative;display:flex;align-items:center}
+.sico{position:absolute;left:9px;color:var(--ghost);font-size:11px;pointer-events:none}
+.si{background:var(--bg2);border:1px solid var(--line2);color:var(--ink);border-radius:var(--rad);padding:6px 10px 6px 26px;font-size:12.5px;font-family:var(--fb);width:195px;outline:none;transition:all .2s}
+.si:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(181,136,34,.1);width:230px;background:var(--ivory)}
+.si::placeholder{color:var(--ghost)}
+.ib{width:32px;height:32px;border-radius:var(--rad);background:var(--bg2);border:1px solid var(--line);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .2s;color:var(--ink3);position:relative;flex-shrink:0}
+.ib:hover{border-color:var(--gold);background:var(--gold-bg)}
+.pip{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--rust);border:1.5px solid var(--parch)}
+.bp{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--rad);background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;font-family:var(--fd);font-size:12.5px;font-weight:700;border:none;cursor:pointer;transition:all .2s;box-shadow:0 2px 10px rgba(181,136,34,.32);white-space:nowrap;flex-shrink:0}
+.bp:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(181,136,34,.44)}
+
+/* CONTENT */
+.cnt{padding:22px}
+.panel{display:none}
+.panel.on{display:block;animation:pin .32s cubic-bezier(.16,1,.3,1) both}
+@keyframes pin{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+/* ════ COMPONENTS ════ */
+/* Cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--s1);overflow:hidden;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:var(--s2)}
+.ch{padding:14px 18px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--cream);gap:8px}
+.ct{font-family:var(--fd);font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.cs{font-size:10.5px;color:var(--ghost);margin-top:1px;font-family:var(--fm)}
+.cb{padding:16px 18px}
+
+/* KPI grid */
+.kg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px 18px;position:relative;overflow:hidden;transition:all .22s;cursor:default;box-shadow:var(--s1)}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--s3)}
+.ka{position:absolute;top:0;left:0;width:3px;height:100%}
+.kpi.g .ka{background:var(--gold)}.kpi.s .ka{background:var(--sage)}.kpi.r .ka{background:var(--rust)}.kpi.sl .ka{background:var(--slate)}.kpi.t .ka{background:var(--teal)}.kpi.p .ka{background:var(--plum)}
+.ki{font-size:18px;margin-bottom:8px;display:block}
+.kl{font-size:9.5px;color:var(--ghost);font-weight:500;letter-spacing:.9px;text-transform:uppercase;margin-bottom:4px;font-family:var(--fm)}
+.kv{font-family:var(--fd);font-size:29px;font-weight:700;line-height:1;margin-bottom:4px}
+.kpi.g .kv{color:var(--gold)}.kpi.s .kv{color:var(--sage)}.kpi.r .kv{color:var(--rust)}.kpi.sl .kv{color:var(--slate)}.kpi.t .kv{color:var(--teal)}.kpi.p .kv{color:var(--plum)}
+.kd{font-size:10.5px;display:flex;align-items:center;gap:3px;font-family:var(--fm)}
+.du{color:var(--sage)}.dd{color:var(--rust)}.dn{color:var(--ghost)}
+
+/* Grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1.72fr 1fr;gap:14px;margin-bottom:14px}
+.g3r{display:grid;grid-template-columns:1fr 1.72fr;gap:14px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.gcol{display:flex;flex-direction:column;gap:14px}
+.mb{margin-bottom:14px}
+
+/* Table */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-family:var(--fm);font-size:9px;font-weight:500;color:var(--ghost);text-transform:uppercase;letter-spacing:1.3px;padding:9px 12px;text-align:left;border-bottom:1px solid var(--line2);background:var(--cream)}
+.tbl td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--line);color:var(--ink2)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr{transition:background .12s}
+.tbl tbody tr:hover td{background:rgba(181,136,34,.035)}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:2px;font-size:10px;font-weight:500;font-family:var(--fm)}
+.bg{background:var(--sage-bg);color:var(--sage);border:1px solid rgba(61,122,80,.2)}
+.br{background:var(--rust-bg);color:var(--rust);border:1px solid rgba(176,64,48,.2)}
+.bo{background:var(--gold-bg);color:var(--gold);border:1px solid rgba(181,136,34,.2)}
+.bs{background:var(--slate-bg);color:var(--slate);border:1px solid rgba(50,88,120,.2)}
+.bp2{background:var(--plum-bg);color:var(--plum);border:1px solid rgba(104,56,106,.2)}
+.bt{background:var(--teal-bg);color:var(--teal);border:1px solid rgba(38,112,112,.2)}
+
+/* Buttons */
+.btn{padding:6px 13px;border-radius:var(--rad);font-family:var(--fb);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .18s}
+.btn-o{background:transparent;color:var(--ink3);border:1px solid var(--line2)}
+.btn-o:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
+.btn-g{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;box-shadow:0 2px 8px rgba(181,136,34,.3)}
+.btn-g:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(181,136,34,.42)}
+.btn-sm{padding:4px 10px;font-size:11.5px;border-radius:3px}
+
+/* Avatar */
+.av-row{display:flex;align-items:center;gap:9px}
+.av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:#fff;font-family:var(--fd);flex-shrink:0}
+
+/* Progress */
+.pw{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:4px}
+.pb{height:100%;border-radius:2px;transition:width .95s cubic-bezier(.34,1.56,.64,1)}
+.pb-s{background:var(--sage)}.pb-r{background:var(--rust)}.pb-g{background:var(--gold)}.pb-sl{background:var(--slate)}.pb-t{background:var(--teal)}
+
+/* Alerts */
+.alert{display:flex;align-items:flex-start;gap:8px;padding:8px 11px;border-radius:var(--rad);font-size:12px;margin-bottom:6px;line-height:1.45}
+.ar{background:var(--rust-bg);border:1px solid rgba(176,64,48,.16);color:var(--rust)}
+.ao{background:var(--gold-bg);border:1px solid rgba(181,136,34,.16);color:var(--gold)}
+.asl{background:var(--slate-bg);border:1px solid rgba(50,88,120,.16);color:var(--slate)}
+.as2{background:var(--sage-bg);border:1px solid rgba(61,122,80,.16);color:var(--sage)}
+
+/* Tabs */
+.tab-row{display:flex;gap:0;border-bottom:1px solid var(--line2);margin-bottom:18px}
+.tab{padding:8px 16px;font-size:13px;font-family:var(--fb);cursor:pointer;transition:all .18s;color:var(--ghost);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold);font-weight:600}
+.tab:hover:not(.on){color:var(--ink3)}
+
+/* Chips */
+.chip-row{display:flex;gap:5px;flex-wrap:wrap}
+.chip{padding:4px 11px;border-radius:2px;font-family:var(--fm);font-size:10.5px;cursor:pointer;transition:all .16s;border:1px solid var(--line2);color:var(--ghost);background:var(--card)}
+.chip:hover{border-color:var(--gold);color:var(--gold)}
+.chip.on{background:var(--gold-bg);border-color:var(--gold);color:var(--gold);font-weight:600}
+.chip.sl-chip:hover,.chip.sl-chip.on{background:var(--slate-bg);border-color:var(--slate);color:var(--slate)}
+.chip.pl-chip:hover,.chip.pl-chip.on{background:var(--plum-bg);border-color:var(--plum);color:var(--plum)}
+
+/* Config */
+.cfg-sec{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);margin-bottom:13px;box-shadow:var(--s1);overflow:hidden}
+.cfg-hd{padding:12px 18px;background:var(--cream);border-bottom:1px solid var(--line);font-family:var(--fd);font-size:13px;font-weight:700;color:var(--ink)}
+.cfg-row{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
+.cfg-row:last-child{border-bottom:none}
+.cfg-l{font-size:13px;color:var(--ink2)}
+.cfg-s{font-size:10.5px;color:var(--ghost);font-family:var(--fm);margin-top:2px}
+.toggle{width:37px;height:20px;border-radius:10px;background:var(--bg3);border:1px solid var(--line2);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--sage);border-color:var(--sage)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.toggle.on::after{transform:translateX(17px)}
+
+/* Rank */
+.ri{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--rad);margin-bottom:4px;transition:background .15s}
+.ri:hover{background:var(--bg2)}
+.r1{background:var(--gold-bg);border:1px solid rgba(181,136,34,.18)}
+.rm{font-size:16px;width:22px;text-align:center}
+.rs{font-family:var(--fd);font-size:15px;font-weight:700;margin-left:auto;color:var(--ghost)}
+.r1 .rs{color:var(--gold)}
+
+/* Donut */
+.donut-wrap{position:relative;display:inline-block}
+.dc{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.dv{font-family:var(--fd);font-size:20px;font-weight:700;color:var(--sage);line-height:1}
+.dl{font-size:9px;color:var(--ghost);margin-top:2px;font-family:var(--fm)}
+
+/* Empty */
+.empty{text-align:center;padding:42px 20px;color:var(--ghost)}
+.empty-i{font-size:32px;margin-bottom:10px;opacity:.4}
+.empty-t{font-size:13.5px}
+
+/* Grade inputs */
+.gi{width:56px;background:var(--bg2);border:1px solid var(--line2);border-radius:2px;padding:4px 6px;font-size:12.5px;font-family:var(--fm);color:var(--ink);text-align:center;outline:none;transition:all .18s}
+.gi:focus{border-color:var(--gold);background:var(--ivory)}
+.gb-out{flex:1;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.gb-in{height:100%;border-radius:2px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+
+/* Attendance select */
+.att{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--rad);padding:3px 7px;font-size:11px;font-family:var(--fm);cursor:pointer;outline:none;transition:all .18s;appearance:none}
+.att.vp{color:var(--sage)}.att.va{color:var(--rust)}.att.vt{color:var(--gold)}
+
+/* Messages */
+.mi{display:flex;gap:10px;padding:11px 15px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.mi:last-child{border-bottom:none}
+.mi:hover{background:rgba(181,136,34,.03)}
+.mi.sel{background:var(--gold-bg)}
+.mi.unread{border-left:2px solid var(--gold)}
+.mav2{width:35px;height:35px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;font-family:var(--fd)}
+.msnd{font-size:12.5px;font-weight:600;color:var(--ink)}
+.mprv{font-size:11px;color:var(--ghost);margin-top:2px;line-height:1.4}
+.mtm{font-size:9.5px;color:var(--ghost2);margin-left:auto;white-space:nowrap;font-family:var(--fm)}
+
+/* Modal */
+.mov{display:none;position:fixed;inset:0;background:rgba(24,21,15,.66);backdrop-filter:blur(10px);z-index:5000;align-items:center;justify-content:center}
+.mov.on{display:flex}
+.modal{background:var(--parch);border:1px solid var(--line2);border-top:2px solid var(--gold);border-radius:var(--rad);padding:26px 28px;width:480px;max-width:94vw;max-height:92vh;overflow-y:auto;box-shadow:var(--s4);animation:pin .28s cubic-bezier(.16,1,.3,1) both}
+.mhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.mttl{font-family:var(--fd);font-size:17px;font-weight:700;color:var(--ink)}
+.mcls{background:none;border:none;cursor:pointer;font-size:17px;color:var(--ghost);transition:color .18s}
+.mcls:hover{color:var(--rust)}
+.mft{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+
+/* Toast */
+#toast{position:fixed;bottom:88px;right:22px;background:var(--sb);border:1px solid var(--gold);color:var(--gold2);padding:11px 17px;border-radius:var(--rad);font-family:var(--fm);font-size:11.5px;z-index:9997;opacity:0;transform:translateY(12px);transition:all .32s cubic-bezier(.16,1,.3,1);pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.28);display:flex;align-items:center;gap:7px}
+#toast.on{opacity:1;transform:translateY(0)}
+
+/* Student row */
+.sr{display:flex;align-items:center;gap:11px;padding:10px 14px;border-bottom:1px solid var(--line);transition:background .13s;cursor:pointer}
+.sr:last-child{border-bottom:none}
+.sr:hover{background:rgba(181,136,34,.03)}
+.sr.sel{background:var(--gold-bg)}
+.sn{font-size:12.5px;font-weight:500;color:var(--ink)}
+.sm{font-size:10px;color:var(--ghost);font-family:var(--fm);margin-top:2px}
+
+/* Welcome strip */
+.ws{background:linear-gradient(135deg,var(--sb),#2d2518);border-radius:var(--rad);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;box-shadow:var(--s3);position:relative;overflow:hidden}
+.ws::before{content:'';position:absolute;right:-25px;top:-35px;width:175px;height:175px;border:1px solid rgba(181,136,34,.12);border-radius:50%}
+.ws::after{content:'';position:absolute;right:16px;top:-16px;width:100px;height:100px;border:1px solid rgba(181,136,34,.06);border-radius:50%}
+.wt h2{font-family:var(--fd);font-size:18px;font-weight:700;color:#f0e8d5;margin-bottom:3px}
+.wt p{font-size:12px;color:rgba(181,136,34,.6);font-family:var(--fm)}
+.wd{font-family:var(--fm);font-size:10px;color:rgba(240,232,213,.3);text-align:right;z-index:1;flex-shrink:0}
+.wd span{display:block;font-family:var(--fd);font-size:20px;font-weight:700;color:var(--gold);line-height:1;margin-top:2px}
+
+/* Calendar */
+.cal-h{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px}
+.cal-hc{text-align:center;font-size:8.5px;color:var(--ghost);letter-spacing:.5px;text-transform:uppercase;padding:2px 0;font-family:var(--fm)}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cd{aspect-ratio:1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;cursor:default;transition:transform .13s;border:1px solid transparent;font-family:var(--fm)}
+.cd:hover:not(.cv){transform:scale(1.1)}
+.cp{background:var(--sage-bg);color:var(--sage);border-color:rgba(61,122,80,.18)}
+.ca{background:var(--rust-bg);color:var(--rust);border-color:rgba(176,64,48,.18)}
+.ct2{background:var(--gold-bg);color:var(--gold);border-color:rgba(181,136,34,.18)}
+.cv{background:var(--bg3);color:var(--ghost2)}
+.ctoday{outline:2px solid var(--gold);outline-offset:1px}
+
+/* Reply box */
+.rbox{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--rad);padding:10px}
+.rbox textarea{width:100%;background:transparent;border:none;color:var(--ink);font-family:var(--fb);font-size:13px;resize:none;outline:none;min-height:62px;line-height:1.6}
+.rbox textarea::placeholder{color:var(--ghost)}
+.rbft{display:flex;justify-content:flex-end;gap:7px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}
+
+/* Perf row */
+.pr{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid var(--line)}
+.pr:last-child{border-bottom:none}
+
+/* Stat card mini */
+.sc-mini{background:var(--bg2);border:1px solid var(--line);border-radius:var(--rad);padding:12px;text-align:center}
+.sc-v{font-family:var(--fd);font-size:20px;font-weight:700;line-height:1}
+.sc-l{font-size:8.5px;color:var(--ghost);font-family:var(--fm);margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ══ CHAT v2 ══ */
+@keyframes fabPop2{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes mIn2{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tp2{0%,60%,100%{opacity:.2;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+#chat-fab{position:fixed;bottom:24px;right:24px;width:52px;height:52px;border-radius:50%;background:linear-gradient(145deg,var(--gold3),var(--gold));border:none;cursor:pointer;z-index:4000;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 20px rgba(181,136,34,.42);transition:all .22s;animation:fabPop2 .7s cubic-bezier(.34,1.56,.64,1) both}
+#chat-fab:hover{transform:scale(1.1) translateY(-2px);box-shadow:0 8px 30px rgba(181,136,34,.55)}
+#chat-panel{position:fixed;bottom:88px;right:22px;width:390px;height:560px;max-width:calc(100vw - 28px);background:var(--parch);border:1px solid var(--line2);border-radius:10px;z-index:4000;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(24,21,15,.22),0 8px 24px rgba(24,21,15,.12);overflow:hidden;opacity:0;transform:translateY(18px) scale(.96);pointer-events:none;transition:opacity .28s cubic-bezier(.16,1,.3,1),transform .28s cubic-bezier(.16,1,.3,1)}
+#chat-panel.on{opacity:1;transform:translateY(0) scale(1);pointer-events:all}
+.c-hd{padding:0;display:flex;flex-direction:column;flex-shrink:0;background:linear-gradient(135deg,var(--sb),#2a2218);position:relative;overflow:hidden}
+.c-hd::before{content:'';position:absolute;right:-20px;top:-20px;width:110px;height:110px;border:1px solid rgba(181,136,34,.1);border-radius:50%}
+.c-hd-top{display:flex;align-items:center;gap:10px;padding:13px 14px 9px}
+.c-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,var(--gold3),var(--gold));display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;box-shadow:0 2px 8px rgba(181,136,34,.3);position:relative}
+.c-av::after{content:'';position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;background:var(--sage);border:2px solid var(--sb)}
+.c-nm{font-family:var(--fd);font-size:13.5px;font-weight:700;color:#f0e8d5}
+.c-st{font-size:9px;color:rgba(181,136,34,.65);font-family:var(--fm);margin-top:2px;letter-spacing:.3px}
+.c-cls{margin-left:auto;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);cursor:pointer;font-size:13px;color:rgba(240,232,213,.5);transition:all .18s;padding:5px 7px;border-radius:var(--rad)}
+.c-cls:hover{background:rgba(176,64,48,.2);color:var(--rust2)}
+.c-ctx{display:flex;gap:5px;padding:0 13px 10px;flex-wrap:wrap}
+.c-ctx-chip{padding:2px 8px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-family:var(--fm);font-size:8.5px;color:rgba(240,232,213,.45);display:flex;align-items:center;gap:3px}
+.c-ctx-chip span{color:var(--gold2);font-weight:700}
+.c-msgs{flex:1;overflow-y:auto;padding:13px 11px 8px;display:flex;flex-direction:column;gap:9px;background:var(--parch)}
+.c-msgs::-webkit-scrollbar{width:3px}
+.c-msgs::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:2px}
+.c-msg{max-width:92%;animation:mIn2 .28s cubic-bezier(.16,1,.3,1) both}
+.c-msg.bot{align-self:flex-start}
+.c-msg.user{align-self:flex-end}
+.c-bubble{padding:10px 12px;font-size:13px;line-height:1.58}
+.c-msg.bot .c-bubble{background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:3px 11px 11px 11px}
+.c-msg.user .c-bubble{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;border-radius:11px 3px 11px 11px;box-shadow:0 3px 10px rgba(181,136,34,.28)}
+.c-msg.bot .c-bubble strong{color:var(--ink)}
+.c-data-card{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--rad);padding:9px 11px;margin-top:8px;font-size:12px}
+.c-data-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);align-items:center}
+.c-data-row:last-child{border-bottom:none}
+.c-data-key{color:var(--ghost);font-family:var(--fm);font-size:10px}
+.c-data-val{font-weight:500;color:var(--ink)}
+.c-data-val.good{color:var(--sage)}.c-data-val.warn{color:var(--gold)}.c-data-val.bad{color:var(--rust)}
+.c-meta{font-family:var(--fm);font-size:9px;color:var(--ghost2);margin-top:4px;padding-left:2px}
+.c-acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.c-act{padding:5px 11px;border-radius:var(--rad);border:1px solid var(--line2);background:var(--cream);font-family:var(--fm);font-size:10px;color:var(--ink3);cursor:pointer;transition:all .16s}
+.c-act:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-bg);transform:translateY(-1px)}
+.c-typing{align-self:flex-start;display:flex;align-items:center;gap:4px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:3px 11px 11px 11px;animation:mIn2 .2s ease both}
+.td{width:5px;height:5px;border-radius:50%;background:var(--ghost);animation:tp2 1.4s ease-in-out infinite}
+.td:nth-child(2){animation-delay:.18s}.td:nth-child(3){animation-delay:.36s}
+.c-sugs-wrap{padding:7px 11px;border-top:1px solid var(--line);background:var(--cream);flex-shrink:0}
+.c-sugs-label{font-family:var(--fm);font-size:8px;color:var(--ghost);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.c-sugs{display:flex;gap:4px;flex-wrap:wrap}
+.c-sug{padding:4px 9px;border-radius:var(--rad);border:1px solid var(--line2);background:var(--card);font-family:var(--fm);font-size:10px;color:var(--ghost);cursor:pointer;transition:all .15s;white-space:nowrap}
+.c-sug:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
+.c-inp-row{padding:9px 11px;border-top:1px solid var(--line);display:flex;gap:7px;align-items:flex-end;background:var(--cream);flex-shrink:0}
+.c-inp{flex:1;background:var(--bg);border:1px solid var(--line2);color:var(--ink);border-radius:var(--rad);padding:8px 10px;font-size:13px;font-family:var(--fb);outline:none;resize:none;max-height:80px;min-height:34px;transition:border .18s;line-height:1.45}
+.c-inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(181,136,34,.09)}
+.c-inp::placeholder{color:var(--ghost)}
+.c-send{width:34px;height:34px;border-radius:var(--rad);background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;flex-shrink:0;box-shadow:0 2px 8px rgba(181,136,34,.28)}
+.c-send:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(181,136,34,.42)}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN ═══════════════ -->
+<div id="login">
+  <div class="l-bg">
+    <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="rgba(181,136,34,.4)" fill="none" stroke-width=".6">
+        <circle cx="600" cy="400" r="180"/><circle cx="600" cy="400" r="300"/><circle cx="600" cy="400" r="430"/><circle cx="600" cy="400" r="560"/>
+        <line x1="0" y1="400" x2="1200" y2="400"/><line x1="600" y1="0" x2="600" y2="800"/>
+        <line x1="0" y1="0" x2="1200" y2="800"/><line x1="1200" y1="0" x2="0" y2="800"/>
+        <line x1="0" y1="200" x2="1200" y2="600"/><line x1="0" y1="600" x2="1200" y2="200"/>
+      </g>
+    </svg>
+  </div>
+  <div class="l-box">
+    <div class="l-crest">
+      <div class="l-gem">🏫</div>
+      <div class="l-sname">Sistema de Gestión Educativa<span>Configure su institución a continuación</span></div>
+    </div>
+    <div class="l-div"></div>
+    <div class="l-title">Iniciar Sesión</div>
+    <div class="fg2" style="margin-bottom:11px">
+      <div class="fg" style="margin-bottom:0"><label class="fl">Nombre del maestro</label><input class="fi" id="l-nom" value="Prof. M. Paniagua" placeholder="Tu nombre"></div>
+      <div class="fg" style="margin-bottom:0"><label class="fl">Cargo</label><input class="fi" id="l-cargo" value="Coordinador Técnico" placeholder="Cargo"></div>
+    </div>
+    <div class="fg"><label class="fl">Centro Educativo</label><input class="fi" id="l-school" value="Politécnico Mercedes María Lázala Mejía" placeholder="Nombre del centro"></div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Distrito</label><input class="fi" id="l-dist" value="Distrito 05-11" placeholder="Distrito"></div>
+      <div class="fg"><label class="fl">Año Escolar</label><input class="fi" id="l-year" value="2025–2026" placeholder="Año"></div>
+    </div>
+    <div class="fg"><label class="fl">Contraseña</label><input class="fi" id="l-pass" type="password" value="1234" placeholder="••••••••"></div>
+    <button class="l-btn" onclick="doLogin()">Ingresar al Sistema →</button>
+    <div class="l-foot">EduGest Pro · v5.0 · Módulo Docente Avanzado</div>
+  </div>
+</div>
+
+<!-- ═══════════════ APP ═══════════════ -->
+<div id="app">
+
+<aside class="sb" id="sb">
+  <div class="sb-hd">
+    <div class="sb-logo">
+      <div class="sb-gem">🏫</div>
+      <div><div class="sb-sn" id="sb-sn">Politécnico M. M. Lázala Mejía</div><div class="sb-ss" id="sb-ss">Distrito 05-11 · 2025–2026</div></div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <span class="nsec">Principal</span>
+    <div class="ni on" onclick="go(this,'dashboard')"><span class="nico">⊞</span>Dashboard</div>
+    <div class="ni" onclick="go(this,'asistencia')"><span class="nico">📋</span>Asistencia<span class="nnb" id="nb-a">3</span></div>
+    <div class="ni" onclick="go(this,'calificaciones')"><span class="nico">📊</span>Calificaciones</div>
+    <div class="ni" onclick="go(this,'mensajes')"><span class="nico">💬</span>Mensajes<span class="nnb" id="nb-m">5</span></div>
+    <span class="nsec">Gestión</span>
+    <div class="ni" onclick="go(this,'estudiantes')"><span class="nico">👥</span>Estudiantes</div>
+    <div class="ni" onclick="go(this,'analitica')"><span class="nico">📈</span>Analítica</div>
+    <div class="ni" onclick="go(this,'horarios')"><span class="nico">📅</span>Horarios</div>
+    <div class="ni" onclick="go(this,'reportes')"><span class="nico">📁</span>Reportes</div>
+    <span class="nsec">Sistema</span>
+    <div class="ni" onclick="go(this,'configuracion')"><span class="nico">⚙️</span>Configuración</div>
+  </nav>
+  <div class="sb-ft">
+    <div class="uc" onclick="doLogout()">
+      <div class="uav" id="sb-av">MP</div>
+      <div><div class="un" id="sb-un">Prof. M. Paniagua</div><div class="ur" id="sb-ur">Coordinador Técnico</div></div>
+      <div class="ux" title="Cerrar sesión">⏻</div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <div class="tl">
+      <div class="tt" id="tb-t">Dashboard</div>
+      <div class="tc" id="tb-c">Inicio</div>
+    </div>
+    <div class="sw"><span class="sico">⌕</span><input class="si" type="text" id="gs" placeholder="Buscar estudiante..." oninput="gSearch(this.value)"></div>
+    <div class="ib" id="notif-btn" onclick="toggleNotif()" title="Notificaciones">🔔<div class="pip"></div></div>
+    <div class="ib" id="theme-btn" onclick="toggleTheme()" title="Cambiar tema">🌙</div>
+    <button class="bp" onclick="openM('m-stu')"><span>＋</span>Nuevo registro</button>
+  </div>
+
+  <!-- Notifications panel -->
+  <div class="notif-panel" id="notif-panel">
+    <div class="notif-hd"><span class="notif-ttl">🔔 Notificaciones</span><button class="btn btn-o btn-sm" onclick="closeNotif()">×</button></div>
+    <div class="notif-item" onclick="go(document.querySelector('[onclick*=asistencia]'),'asistencia');closeNotif()"><div style="display:flex;gap:8px"><div class="notif-dot" style="background:var(--rust)"></div><div><div class="notif-t">3 estudiantes con asistencia crítica (&lt;70%)</div><div class="notif-ts">Hace 15 min · Urgente</div></div></div></div>
+    <div class="notif-item" onclick="go(document.querySelector('[onclick*=mensajes]'),'mensajes');closeNotif()"><div style="display:flex;gap:8px"><div class="notif-dot" style="background:var(--gold)"></div><div><div class="notif-t">5 mensajes de padres sin responder</div><div class="notif-ts">Hace 1h · Pendiente</div></div></div></div>
+    <div class="notif-item"><div style="display:flex;gap:8px"><div class="notif-dot" style="background:var(--slate)"></div><div><div class="notif-t">Informe de asistencia pendiente (MINERD)</div><div class="notif-ts">Vence viernes 19 de abril</div></div></div></div>
+    <div class="notif-item"><div style="display:flex;gap:8px"><div class="notif-dot" style="background:var(--sage)"></div><div><div class="notif-t">Reunión coordinadores técnicos — Martes 22</div><div class="notif-ts">9:00 AM · Sede Distrito 05-11</div></div></div></div>
+  </div>
+
+  <div class="cnt">
+
+<!-- ═══════════════ DASHBOARD ═══════════════ -->
+<div class="panel on" id="panel-dashboard">
+  <div class="ws">
+    <div class="wt"><h2 id="wb-g">Bienvenido, Prof. Paniagua</h2><p id="wb-s">Politécnico M. M. Lázala Mejía · Distrito 05-11</p></div>
+    <div class="wd"><span id="wb-d">Vie, 17 Abr</span><span style="font-size:10px;color:rgba(240,232,213,.28);font-family:var(--fm);display:block;margin-top:2px">2026</span></div>
+  </div>
+
+  <div class="qa-strip">
+    <div class="qa" onclick="go(document.querySelector('[onclick*=asistencia]'),'asistencia')">📋 Registrar asistencia</div>
+    <div class="qa" onclick="go(document.querySelector('[onclick*=calificaciones]'),'calificaciones')">📊 Cargar calificaciones</div>
+    <div class="qa" onclick="openM('m-stu')">👤 Nuevo estudiante</div>
+    <div class="qa" onclick="go(document.querySelector('[onclick*=reportes]'),'reportes')">📄 Generar reporte</div>
+    <div class="qa" onclick="openChat()">🤖 Consultar asistente</div>
+  </div>
+
+  <div class="kg">
+    <div class="kpi g"><div class="ka"></div><span class="ki">👥</span><div class="kl">Total Estudiantes</div><div class="kv" data-c="284">0</div><div class="kd du">↑ +12 este mes</div></div>
+    <div class="kpi s"><div class="ka"></div><span class="ki">✓</span><div class="kl">Asistencia Hoy</div><div class="kv" data-c="91" data-s="%">0%</div><div class="kd du">↑ Sobre promedio</div></div>
+    <div class="kpi sl"><div class="ka"></div><span class="ki">◈</span><div class="kl">Promedio General</div><div class="kv" data-c="78" data-s=".4">0</div><div class="kd du">↑ +3.2 vs. sem. ant.</div></div>
+    <div class="kpi r"><div class="ka"></div><span class="ki">⚠</span><div class="kl">Alertas Activas</div><div class="kv" data-c="8">0</div><div class="kd dd">↓ 3 nuevas hoy</div></div>
+  </div>
+
+  <div class="g3">
+    <div class="card">
+      <div class="ch"><div><div class="ct">Actividad Reciente</div><div class="cs">Registros · últimas 24h</div></div><button class="btn btn-o btn-sm">Ver todo →</button></div>
+      <table class="tbl"><thead><tr><th>Estudiante</th><th>Sección</th><th>Estado</th><th>Hora</th></tr></thead>
+      <tbody>
+        <tr><td><div class="av-row"><div class="av" style="background:linear-gradient(135deg,#325878,#68386a)">JR</div>Juan Rodríguez</div></td><td><span style="color:var(--ghost);font-family:var(--fm);font-size:11px">5-A</span></td><td><span class="badge bg">● Presente</span></td><td style="font-family:var(--fm);font-size:11px">7:45</td></tr>
+        <tr><td><div class="av-row"><div class="av" style="background:linear-gradient(135deg,#3d7a50,#267070)">ML</div>María López</div></td><td><span style="color:var(--ghost);font-family:var(--fm);font-size:11px">5-B</span></td><td><span class="badge bo">⏰ Tardanza</span></td><td style="font-family:var(--fm);font-size:11px">8:12</td></tr>
+        <tr><td><div class="av-row"><div class="av" style="background:linear-gradient(135deg,#b04030,#b58822)">CM</div>Carlos Mejía</div></td><td><span style="color:var(--ghost);font-family:var(--fm);font-size:11px">5-A</span></td><td><span class="badge br">✕ Ausente</span></td><td style="color:var(--ghost2);font-size:11.5px">—</td></tr>
+        <tr><td><div class="av-row"><div class="av" style="background:linear-gradient(135deg,#68386a,#325878)">AP</div>Ana Pérez</div></td><td><span style="color:var(--ghost);font-family:var(--fm);font-size:11px">5-C</span></td><td><span class="badge bg">● Presente</span></td><td style="font-family:var(--fm);font-size:11px">7:38</td></tr>
+        <tr><td><div class="av-row"><div class="av" style="background:linear-gradient(135deg,#267070,#325878)">RV</div>Rosa Vargas</div></td><td><span style="color:var(--ghost);font-family:var(--fm);font-size:11px">5-B</span></td><td><span class="badge bg">● Presente</span></td><td style="font-family:var(--fm);font-size:11px">7:52</td></tr>
+        <tr><td><div class="av-row"><div class="av" style="background:linear-gradient(135deg,#b58822,#b04030)">KR</div>Karina Rosario</div></td><td><span style="color:var(--ghost);font-family:var(--fm);font-size:11px">5-B</span></td><td><span class="badge bg">● Presente</span></td><td style="font-family:var(--fm);font-size:11px">7:55</td></tr>
+      </tbody></table>
+    </div>
+    <div class="gcol">
+      <div class="card"><div class="ch"><div class="ct">⚡ Alertas del Sistema</div></div>
+        <div class="cb" style="padding:11px 14px">
+          <div class="alert ar">📉 3 estudiantes con &lt;70% asistencia</div>
+          <div class="alert ao">📝 2 calificaciones pendientes</div>
+          <div class="alert asl">💬 5 mensajes sin responder</div>
+          <div class="alert as2" style="margin-bottom:0">📅 Próximo período: 28 de abril</div>
+        </div>
+      </div>
+      <div class="card"><div class="ch"><div><div class="ct">Asistencia Semanal</div><div class="cs">Esta semana</div></div></div>
+        <div class="cb"><div style="height:128px;position:relative"><canvas id="ch-sem"></canvas></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct">Rendimiento por Materia</div><div class="cs">2do. Período · 5to. Técnico</div></div></div>
+      <div class="cb"><div style="height:195px;position:relative"><canvas id="ch-rend"></canvas></div></div>
+    </div>
+    <div class="card"><div class="ch"><div><div class="ct">Tendencia Mensual</div><div class="cs">Promedio general · agosto–abril</div></div></div>
+      <div class="cb"><div style="height:195px;position:relative"><canvas id="ch-tend"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ASISTENCIA ═══════════════ -->
+<div class="panel" id="panel-asistencia">
+  <div class="tab-row">
+    <div class="tab on" onclick="swTab(this,'at-d')">Vista Diaria</div>
+    <div class="tab" onclick="swTab(this,'at-m')">Mensual</div>
+    <div class="tab" onclick="swTab(this,'at-stats')">Estadísticas</div>
+  </div>
+  <div id="at-d">
+    <div class="kg">
+      <div class="kpi s"><div class="ka"></div><span class="ki">✓</span><div class="kl">Presentes</div><div class="kv" style="color:var(--sage)">258</div><div class="kd dn">de 284</div></div>
+      <div class="kpi r"><div class="ka"></div><span class="ki">✕</span><div class="kl">Ausentes</div><div class="kv" style="color:var(--rust)">18</div><div class="kd dd">↑ +4 vs. ayer</div></div>
+      <div class="kpi g"><div class="ka"></div><span class="ki">⏰</span><div class="kl">Tardanzas</div><div class="kv" style="color:var(--gold)">8</div><div class="kd dn">Sin cambio</div></div>
+      <div class="kpi sl"><div class="ka"></div><span class="ki">%</span><div class="kl">Porcentaje</div><div class="kv" style="color:var(--slate)">91%</div><div class="kd du">↑ Buen nivel</div></div>
+    </div>
+    <div class="g3">
+      <div class="card">
+        <div class="ch"><div><div class="ct">Lista de Asistencia</div><div class="cs" id="asis-dt">Viernes, 17 de abril de 2026</div></div><div style="display:flex;gap:6px"><button class="btn btn-o btn-sm" onclick="exportAsis()">📋 Exportar</button><button class="btn btn-g btn-sm" onclick="saveAtt()">Guardar ✓</button></div></div>
+        <table class="tbl"><thead><tr><th>#</th><th>Nombre</th><th>Sección</th><th>Estado</th><th>Observación</th></tr></thead>
+        <tbody id="asis-tb"></tbody></table>
+      </div>
+      <div class="gcol">
+        <div class="card"><div class="ch"><div class="ct">Calendario · Abril 2026</div></div>
+          <div class="cb">
+            <div class="cal-h"><div class="cal-hc">L</div><div class="cal-hc">M</div><div class="cal-hc">X</div><div class="cal-hc">J</div><div class="cal-hc">V</div><div class="cal-hc">S</div><div class="cal-hc">D</div></div>
+            <div class="cal-g">
+              <div class="cd cv">—</div><div class="cd cp">1</div><div class="cd cp">2</div><div class="cd cp">3</div><div class="cd cp">4</div><div class="cd cv">5</div><div class="cd cv">6</div>
+              <div class="cd cp">7</div><div class="cd cp">8</div><div class="cd ct2">9</div><div class="cd cp">10</div><div class="cd cp">11</div><div class="cd cv">12</div><div class="cd cv">13</div>
+              <div class="cd cp">14</div><div class="cd ca">15</div><div class="cd cp">16</div><div class="cd cp ctoday">17</div><div class="cd cv">18</div><div class="cd cv">19</div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:11px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ghost)"><div style="width:7px;height:7px;border-radius:2px;background:var(--sage-bg);border:1px solid var(--sage)"></div>Presente</div>
+              <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ghost)"><div style="width:7px;height:7px;border-radius:2px;background:var(--rust-bg);border:1px solid var(--rust)"></div>Ausente</div>
+              <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ghost)"><div style="width:7px;height:7px;border-radius:2px;background:var(--gold-bg);border:1px solid var(--gold)"></div>Tardanza</div>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="ch"><div class="ct">Distribución del Día</div></div>
+          <div class="cb" style="display:flex;align-items:center;gap:16px">
+            <div class="donut-wrap" style="width:100px;height:100px;flex-shrink:0">
+              <canvas id="ch-donut" width="100" height="100"></canvas>
+              <div class="dc"><div class="dv">91%</div><div class="dl">asistencia</div></div>
+            </div>
+            <div style="flex:1">
+              <div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px"><span style="color:var(--sage)">Presentes</span><span style="font-family:var(--fm)">258</span></div><div class="pw"><div class="pb pb-s" style="width:91%"></div></div></div>
+              <div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px"><span style="color:var(--gold)">Tardanzas</span><span style="font-family:var(--fm)">8</span></div><div class="pw"><div class="pb pb-g" style="width:3%"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px"><span style="color:var(--rust)">Ausentes</span><span style="font-family:var(--fm)">18</span></div><div class="pw"><div class="pb pb-r" style="width:6%"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="at-m" style="display:none">
+    <div class="card"><div class="ch"><div class="ct">Reporte Mensual · Abril 2026</div></div>
+      <div class="cb"><div style="height:260px;position:relative"><canvas id="ch-monthly"></canvas></div></div>
+    </div>
+  </div>
+  <div id="at-stats" style="display:none">
+    <div class="g2">
+      <div class="card"><div class="ch"><div><div class="ct">Tendencia de Asistencia</div><div class="cs">Agosto 2025 – Abril 2026</div></div></div>
+        <div class="cb"><div style="height:220px;position:relative"><canvas id="ch-asis-trend"></canvas></div></div>
+      </div>
+      <div class="card"><div class="ch"><div><div class="ct">Estudiantes con Más Ausencias</div><div class="cs">Acumulado del período</div></div></div>
+        <div class="cb">
+          <table class="tbl"><thead><tr><th>Estudiante</th><th>Ausencias</th><th>%Asis</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>Pedro Sánchez</td><td style="color:var(--rust);font-family:var(--fm)">14</td><td style="color:var(--rust)">55%</td><td><span class="badge br">⚠ Crítico</span></td></tr>
+            <tr><td>Carlos Martínez</td><td style="color:var(--rust);font-family:var(--fm)">12</td><td style="color:var(--rust)">64%</td><td><span class="badge br">⚠ Riesgo</span></td></tr>
+            <tr><td>Roberto Almonte</td><td style="color:var(--gold);font-family:var(--fm)">8</td><td style="color:var(--gold)">72%</td><td><span class="badge bo">Atención</span></td></tr>
+            <tr><td>José Reyes</td><td style="color:var(--gold);font-family:var(--fm)">6</td><td style="color:var(--gold)">81%</td><td><span class="badge bo">Atención</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CALIFICACIONES ═══════════════ -->
+<div class="panel" id="panel-calificaciones">
+  <div class="tab-row">
+    <div class="tab on" onclick="swTab(this,'cal-mat')">Por Materia</div>
+    <div class="tab" onclick="swTab(this,'cal-grupo')">Por Grupo</div>
+    <div class="tab" onclick="swTab(this,'cal-calc')">Calculadora</div>
+  </div>
+  <div id="cal-mat">
+    <div class="kg">
+      <div class="kpi s"><div class="ka"></div><span class="ki">📈</span><div class="kl">Promedio General</div><div class="kv" style="color:var(--sage)">78.4</div><div class="kd du">↑ Mejorando</div></div>
+      <div class="kpi sl"><div class="ka"></div><span class="ki">✓</span><div class="kl">Materias Aprobadas</div><div class="kv" style="color:var(--slate)">6/8</div><div class="kd dn">Este período</div></div>
+      <div class="kpi g"><div class="ka"></div><span class="ki">★</span><div class="kl">Calificación Máx.</div><div class="kv" style="color:var(--gold)">96</div><div class="kd dn">Prog. Web</div></div>
+      <div class="kpi r"><div class="ka"></div><span class="ki">⚠</span><div class="kl">En Riesgo</div><div class="kv" style="color:var(--rust)">2</div><div class="kd dd">Materias &lt;60</div></div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div><div class="ct">Calificaciones por Materia</div><div class="cs">2do. Período · 5to. Técnico</div></div><button class="btn btn-g btn-sm" onclick="saveGrades()">Guardar ✓</button></div>
+        <div class="cb">
+          <div class="pr"><div style="flex:1"><div style="font-size:13px;margin-bottom:5px">Programación Web</div><div style="display:flex;align-items:center;gap:8px"><div class="gb-out"><div class="gb-in pb-s" id="gb-pw" style="width:96%"></div></div><input class="gi" type="number" min="0" max="100" value="96" oninput="updG(this,'gb-pw')"><span class="badge bg">A</span></div></div></div>
+          <div class="pr"><div style="flex:1"><div style="font-size:13px;margin-bottom:5px">Formación Laboral</div><div style="display:flex;align-items:center;gap:8px"><div class="gb-out"><div class="gb-in pb-s" id="gb-fl" style="width:91%"></div></div><input class="gi" type="number" min="0" max="100" value="91" oninput="updG(this,'gb-fl')"><span class="badge bg">A</span></div></div></div>
+          <div class="pr"><div style="flex:1"><div style="font-size:13px;margin-bottom:5px">Base de Datos</div><div style="display:flex;align-items:center;gap:8px"><div class="gb-out"><div class="gb-in pb-sl" id="gb-bd" style="width:84%"></div></div><input class="gi" type="number" min="0" max="100" value="84" oninput="updG(this,'gb-bd')"><span class="badge bs">B</span></div></div></div>
+          <div class="pr"><div style="flex:1"><div style="font-size:13px;margin-bottom:5px">Lengua Española</div><div style="display:flex;align-items:center;gap:8px"><div class="gb-out"><div class="gb-in pb-g" id="gb-le" style="width:72%"></div></div><input class="gi" type="number" min="0" max="100" value="72" oninput="updG(this,'gb-le')"><span class="badge bo">C</span></div></div></div>
+          <div class="pr"><div style="flex:1"><div style="font-size:13px;margin-bottom:5px">Matemáticas</div><div style="display:flex;align-items:center;gap:8px"><div class="gb-out"><div class="gb-in pb-g" id="gb-ma" style="width:68%"></div></div><input class="gi" type="number" min="0" max="100" value="68" oninput="updG(this,'gb-ma')"><span class="badge bo">C</span></div></div></div>
+          <div class="pr" style="border-bottom:none"><div style="flex:1"><div style="font-size:13px;margin-bottom:5px">Redes y Telecomunicaciones</div><div style="display:flex;align-items:center;gap:8px"><div class="gb-out"><div class="gb-in pb-r" id="gb-re" style="width:55%"></div></div><input class="gi" type="number" min="0" max="100" value="55" oninput="updG(this,'gb-re')"><span class="badge br">D</span></div></div></div>
+        </div>
+      </div>
+      <div class="gcol">
+        <div class="card"><div class="ch"><div class="ct">🏆 Ranking · Grupo 5-A</div></div>
+          <div class="cb" style="padding:12px 14px">
+            <div class="ri r1"><div class="rm">🥇</div><div><div style="font-size:13px;font-weight:600">Ángel Espíritusanto</div><div style="font-size:10px;color:var(--ghost);font-family:var(--fm)">2do. período</div></div><div class="rs">91.2</div></div>
+            <div class="ri"><div class="rm">🥈</div><div><div style="font-size:13px;font-weight:600">Paola Guzmán</div><div style="font-size:10px;color:var(--ghost);font-family:var(--fm)">2do. período</div></div><div class="rs">88.7</div></div>
+            <div class="ri"><div class="rm">🥉</div><div><div style="font-size:13px;font-weight:600">Daniela Cruz</div><div style="font-size:10px;color:var(--ghost);font-family:var(--fm)">2do. período</div></div><div class="rs">85.3</div></div>
+            <div class="ri"><div class="rm" style="font-size:12px">4</div><div><div style="font-size:13px;font-weight:600">Karina Rosario</div><div style="font-size:10px;color:var(--ghost);font-family:var(--fm)">2do. período</div></div><div class="rs">83.1</div></div>
+          </div>
+        </div>
+        <div class="card"><div class="ch"><div class="ct">Distribución del Grupo</div></div>
+          <div class="cb"><div style="height:170px;position:relative"><canvas id="ch-dist"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="cal-grupo" style="display:none">
+    <div class="card"><div class="ch"><div><div class="ct">Calificaciones por Estudiante</div><div class="cs">Vista completa del grupo</div></div></div>
+      <table class="tbl"><thead><tr><th>#</th><th>Estudiante</th><th>Prog. Web</th><th>Base Datos</th><th>Matemáticas</th><th>Lengua</th><th>Form. Lab.</th><th>Redes</th><th>Promedio</th></tr></thead>
+      <tbody id="cal-g-tb"></tbody></table>
+    </div>
+  </div>
+  <div id="cal-calc" style="display:none">
+    <div class="g2">
+      <div class="card"><div class="ch"><div><div class="ct">🧮 Calculadora de Promedio</div><div class="cs">Ingresa notas separadas por coma</div></div></div>
+        <div class="cb">
+          <div class="fg" style="margin-bottom:12px"><label class="fl">Notas del estudiante (0–100)</label><input class="fi" id="ci" type="text" placeholder="Ej: 85, 92, 78, 90, 65, 74" style="background:var(--bg2)"></div>
+          <button class="btn btn-g" onclick="calcProm()" style="width:100%;margin-bottom:12px">Calcular Promedio</button>
+          <div id="ci-res" style="display:none">
+            <div style="background:var(--sage-bg);border:1px solid rgba(61,122,80,.2);border-radius:var(--rad);padding:16px;text-align:center;margin-bottom:10px">
+              <div style="font-family:var(--fd);font-size:32px;font-weight:700;color:var(--sage)" id="ci-prom">—</div>
+              <div style="font-size:10px;color:var(--ghost);font-family:var(--fm);margin-top:4px">PROMEDIO CALCULADO</div>
+            </div>
+            <div id="ci-detail" style="font-size:12.5px;color:var(--ink2);line-height:1.6"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card"><div class="ch"><div><div class="ct">📊 Estadísticas del Grupo</div><div class="cs">Notas de todos los estudiantes</div></div></div>
+        <div class="cb">
+          <div class="fg" style="margin-bottom:12px"><label class="fl">Todas las notas (separadas por coma)</label><input class="fi" id="si2" type="text" placeholder="Ej: 78, 85, 90, 62, 77, 95, 68, 91..." style="background:var(--bg2)"></div>
+          <button class="btn btn-g" onclick="calcStats()" style="width:100%;margin-bottom:12px">Calcular Estadísticas</button>
+          <div id="si-res" style="display:none">
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px">
+              <div class="sc-mini"><div class="sc-v" style="color:var(--sage)" id="st-prom">—</div><div class="sc-l">Promedio</div></div>
+              <div class="sc-mini"><div class="sc-v" style="color:var(--slate)" id="st-med">—</div><div class="sc-l">Mediana</div></div>
+              <div class="sc-mini"><div class="sc-v" style="color:var(--gold)" id="st-max">—</div><div class="sc-l">Máxima</div></div>
+              <div class="sc-mini"><div class="sc-v" style="color:var(--rust)" id="st-min">—</div><div class="sc-l">Mínima</div></div>
+            </div>
+            <div style="padding:10px;background:var(--bg2);border-radius:var(--rad);font-size:12px;color:var(--ink2)" id="st-ana"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MENSAJES ═══════════════ -->
+<div class="panel" id="panel-mensajes">
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div><div class="ct">Bandeja de Entrada</div><div class="cs" id="uc-t">5 sin leer</div></div><button class="btn btn-g btn-sm" onclick="showToast('Compose: próximamente')">✉ Nuevo</button></div>
+      <div id="msg-list">
+        <div class="mi unread" onclick="openMsg(this,'María Rodríguez (Madre)','MR','linear-gradient(135deg,#325878,#68386a)','Madre de Juan Rodríguez · 5-A','Buenos días profesor Paniagua,\n\nQuería consultarle sobre las calificaciones de mi hijo Juan del segundo período. Tiene un 65 en Matemáticas y me preocupa bastante. ¿Podría orientarme sobre cómo apoyarlo desde casa?\n\nMuchas gracias por su atención y dedicación.')">
+          <div class="mav2" style="background:linear-gradient(135deg,#325878,#68386a)">MR</div>
+          <div style="flex:1"><div style="display:flex;align-items:center"><div class="msnd">María Rodríguez (Madre)</div><div class="mtm">10:32</div></div><div class="mprv">Buenos días, quería consultar sobre las notas de Juan...</div></div>
+        </div>
+        <div class="mi unread" onclick="openMsg(this,'Pedro Féliz (Padre)','PF','linear-gradient(135deg,#3d7a50,#267070)','Padre de Luis Féliz · 5-B','Mi hijo Luis tuvo que ir al médico esta mañana por un control de rutina. Adjunto el certificado médico para justificar la ausencia. Por favor tómelo en cuenta en el registro de hoy.\n\nGracias por su comprensión.')">
+          <div class="mav2" style="background:linear-gradient(135deg,#3d7a50,#267070)">PF</div>
+          <div style="flex:1"><div style="display:flex;align-items:center"><div class="msnd">Pedro Féliz (Padre)</div><div class="mtm">9:15</div></div><div class="mprv">Mi hijo Luis tuvo que ir al médico hoy, adjunto cert...</div></div>
+        </div>
+        <div class="mi unread" onclick="openMsg(this,'Lic. Leordany Núñez','LN','linear-gradient(135deg,#b58822,#b04030)','Directora del Plantel','Estimado profesor Paniagua,\n\nFavor enviar el informe de asistencia del período antes del viernes 19 de abril. Recuerden usar el formato oficial MINERD-DAE-001 disponible en la intranet del distrito.\n\nQuedo a su disposición para cualquier consulta.')">
+          <div class="mav2" style="background:linear-gradient(135deg,#b58822,#b04030)">LN</div>
+          <div style="flex:1"><div style="display:flex;align-items:center"><div class="msnd">Lic. Leordany Núñez</div><div class="mtm">8:45</div></div><div class="mprv">Favor enviar el informe de asistencia antes del vier...</div></div>
+        </div>
+        <div class="mi" onclick="openMsg(this,'Ana Guzmán (Madre)','AG','linear-gradient(135deg,#68386a,#325878)','Madre de Paola Guzmán · 5-A','Muchas gracias profesor por la información detallada sobre el progreso de Paola. Estamos muy contentos con su rendimiento este período. Sigan así.')">
+          <div class="mav2" style="background:linear-gradient(135deg,#68386a,#325878)">AG</div>
+          <div style="flex:1"><div style="display:flex;align-items:center"><div class="msnd">Ana Guzmán (Madre)</div><div class="mtm">Ayer</div></div><div class="mprv">Muchas gracias por la información sobre Paola.</div></div>
+        </div>
+        <div class="mi" onclick="openMsg(this,'MINERD Distrito 05-11','DM','linear-gradient(135deg,#267070,#325878)','Distrito Educativo 05-11','Circular #14-2026:\n\nConvocatoria a reunión de coordinadores técnicos el martes 22 de abril a las 9:00 AM en la sede del Distrito 05-11, calle Duarte #45, La Romana.\n\nAsistencia obligatoria para todos los coordinadores técnicos.')">
+          <div class="mav2" style="background:linear-gradient(135deg,#267070,#325878)">DM</div>
+          <div style="flex:1"><div style="display:flex;align-items:center"><div class="msnd">MINERD Distrito 05-11</div><div class="mtm">Lun</div></div><div class="mprv">Circular #14-2026: Convocatoria reunión coordinador...</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="msg-det">
+      <div class="ch"><div class="ct">📬 Selecciona un mensaje</div></div>
+      <div class="empty"><div class="empty-i">📭</div><div class="empty-t">Haz clic en un mensaje para leerlo.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ESTUDIANTES ═══════════════ -->
+<div class="panel" id="panel-estudiantes">
+  <div class="card mb">
+    <div class="cb" style="padding:13px 17px">
+      <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+        <div><div style="font-family:var(--fm);font-size:8.5px;color:var(--ghost);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px">Grado</div>
+          <div class="chip-row" id="cf-c"><div class="chip on" data-v="all" onclick="fC(this)">Todos</div><div class="chip" data-v="4to" onclick="fC(this)">4to.</div><div class="chip" data-v="5to" onclick="fC(this)">5to.</div><div class="chip" data-v="6to" onclick="fC(this)">6to.</div></div>
+        </div>
+        <div><div style="font-family:var(--fm);font-size:8.5px;color:var(--ghost);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px">Tipo de Curso</div>
+          <div class="chip-row" id="cf-t"><div class="chip sl-chip on" data-v="all" onclick="fT(this)">Todos</div><div class="chip sl-chip" data-v="tecnico" onclick="fT(this)">Técnico Prof.</div><div class="chip sl-chip" data-v="general" onclick="fT(this)">General</div><div class="chip sl-chip" data-v="ciencias" onclick="fT(this)">Ciencias</div></div>
+        </div>
+        <div><div style="font-family:var(--fm);font-size:8.5px;color:var(--ghost);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px">Sección</div>
+          <div class="chip-row" id="cf-s"><div class="chip pl-chip on" data-v="all" onclick="fS(this)">Todas</div><div class="chip pl-chip" data-v="A" onclick="fS(this)">A</div><div class="chip pl-chip" data-v="B" onclick="fS(this)">B</div><div class="chip pl-chip" data-v="C" onclick="fS(this)">C</div></div>
+        </div>
+        <div><div style="font-family:var(--fm);font-size:8.5px;color:var(--ghost);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px">Estado</div>
+          <div class="chip-row"><div class="chip on" data-v="all" onclick="fE(this)">Todos</div><div class="chip" data-v="activo" onclick="fE(this)">Activo</div><div class="chip" data-v="riesgo" onclick="fE(this)" style="color:var(--rust);border-color:rgba(176,64,48,.3)">⚠ Riesgo</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="g3r">
+    <div class="card">
+      <div class="ch"><div><div class="ct">Directorio</div><div class="cs" id="stu-c">Cargando...</div></div>
+        <div style="display:flex;gap:6px"><div class="sw"><span class="sico">⌕</span><input class="si" type="text" placeholder="Buscar..." oninput="fStu(this.value)" style="width:145px"></div><button class="btn btn-g btn-sm" onclick="openM('m-stu')">+ Agregar</button></div>
+      </div>
+      <div id="stu-list" style="max-height:560px;overflow-y:auto"></div>
+    </div>
+    <div class="card" id="stu-prof">
+      <div class="ch"><div class="ct">👤 Perfil del Estudiante</div></div>
+      <div class="empty"><div class="empty-i">👥</div><div class="empty-t">Selecciona un estudiante para ver su perfil completo.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ANALÍTICA ═══════════════ -->
+<div class="panel" id="panel-analitica">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px">
+    <div class="kpi t"><div class="ka"></div><span class="ki">📊</span><div class="kl">Índice de Aprobación</div><div class="kv" style="color:var(--teal)">81%</div><div class="kd du">↑ +5% vs. período ant.</div></div>
+    <div class="kpi g"><div class="ka"></div><span class="ki">🎯</span><div class="kl">Cumplimiento Curricular</div><div class="kv" style="color:var(--gold)">94%</div><div class="kd du">↑ Bien encaminado</div></div>
+    <div class="kpi sl"><div class="ka"></div><span class="ki">🔁</span><div class="kl">Tasa de Retención</div><div class="kv" style="color:var(--slate)">98%</div><div class="kd du">↑ Excelente</div></div>
+  </div>
+  <div class="g2 mb">
+    <div class="card"><div class="ch"><div><div class="ct">Comparativo de Secciones</div><div class="cs">Promedio por sección</div></div></div>
+      <div class="cb"><div style="height:200px;position:relative"><canvas id="ch-secs"></canvas></div></div>
+    </div>
+    <div class="card"><div class="ch"><div><div class="ct">Evolución del Grupo</div><div class="cs">Asistencia vs. Rendimiento</div></div></div>
+      <div class="cb"><div style="height:200px;position:relative"><canvas id="ch-evo"></canvas></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div><div class="ct">Tabla de Rendimiento Completo</div><div class="cs">Todos los estudiantes · ordenados por promedio</div></div><button class="btn btn-o btn-sm" onclick="showToast('Exportando tabla...')">📋 Exportar</button></div>
+    <table class="tbl"><thead><tr><th>#</th><th>Nombre</th><th>Sec.</th><th>Asistencia</th><th>Promedio</th><th>Tendencia</th><th>Estado</th></tr></thead>
+    <tbody id="ana-tb"></tbody></table>
+  </div>
+</div>
+
+<!-- ═══════════════ HORARIOS ═══════════════ -->
+<div class="panel" id="panel-horarios">
+  <div class="card">
+    <div class="ch"><div><div class="ct">Horario Semanal</div><div class="cs">5to. Técnico Profesional · 2025–2026</div></div>
+      <div class="chip-row"><div class="chip on">5-A</div><div class="chip" onclick="showToast('Sección 5-B seleccionada')">5-B</div><div class="chip" onclick="showToast('Sección 5-C seleccionada')">5-C</div></div>
+    </div>
+    <div class="cb" style="overflow-x:auto">
+      <table class="tbl" style="min-width:660px">
+        <thead><tr><th>Hora</th><th>Lunes</th><th>Martes</th><th>Miércoles</th><th>Jueves</th><th>Viernes</th></tr></thead>
+        <tbody>
+          <tr><td style="font-family:var(--fm);color:var(--ghost);font-size:10.5px;white-space:nowrap">7:00–8:00</td><td><span class="badge bg">Prog. Web</span></td><td><span class="badge bs">Matemáticas</span></td><td><span class="badge bp2">Form. Laboral</span></td><td><span class="badge bo">Lengua Esp.</span></td><td><span class="badge bt">Base Datos</span></td></tr>
+          <tr><td style="font-family:var(--fm);color:var(--ghost);font-size:10.5px">8:00–9:00</td><td><span class="badge bs">Matemáticas</span></td><td><span class="badge bg">Prog. Web</span></td><td><span class="badge bt">Base Datos</span></td><td><span class="badge bp2">Form. Laboral</span></td><td><span class="badge br">Redes y Tel.</span></td></tr>
+          <tr style="background:var(--cream)"><td style="font-family:var(--fm);color:var(--ghost);font-size:10.5px">9:00–9:20</td><td colspan="5" style="text-align:center;color:var(--ghost);font-size:11px;font-family:var(--fm)">— Receso —</td></tr>
+          <tr><td style="font-family:var(--fm);color:var(--ghost);font-size:10.5px">9:20–10:20</td><td><span class="badge bo">Lengua Esp.</span></td><td><span class="badge bt">Base Datos</span></td><td><span class="badge bs">Matemáticas</span></td><td><span class="badge br">Redes y Tel.</span></td><td><span class="badge bg">Prog. Web</span></td></tr>
+          <tr><td style="font-family:var(--fm);color:var(--ghost);font-size:10.5px">10:20–11:20</td><td><span class="badge br">Redes y Tel.</span></td><td><span class="badge bp2">Form. Laboral</span></td><td><span class="badge bo">Lengua Esp.</span></td><td><span class="badge bg">Prog. Web</span></td><td><span class="badge bp2">Form. Laboral</span></td></tr>
+          <tr><td style="font-family:var(--fm);color:var(--ghost);font-size:10.5px">11:20–12:00</td><td><span class="badge bt">Base Datos</span></td><td><span class="badge br">Redes y Tel.</span></td><td><span class="badge bg">Prog. Web</span></td><td><span class="badge bt">Base Datos</span></td><td><span class="badge bs">Matemáticas</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ REPORTES ═══════════════ -->
+<div class="panel" id="panel-reportes">
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct">Exportar Reportes</div><div class="cs">Formatos MINERD y Excel</div></div></div>
+      <div class="cb" style="padding:13px 17px">
+        <div style="display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)"><div><div style="font-size:13.5px">Informe de Asistencia Mensual</div><div style="font-size:10.5px;color:var(--ghost);font-family:var(--fm)">MINERD-DAE-001 · Abril 2026</div></div><button class="btn btn-o btn-sm" onclick="showToast('Generando PDF...')">📄 PDF</button></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)"><div><div style="font-size:13.5px">Boletas de Calificaciones</div><div style="font-size:10.5px;color:var(--ghost);font-family:var(--fm)">Período 2 · 2025–2026 · Todos los grupos</div></div><button class="btn btn-o btn-sm" onclick="showToast('Generando boletas...')">📄 PDF</button></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)"><div><div style="font-size:13.5px">Listado de Estudiantes</div><div style="font-size:10.5px;color:var(--ghost);font-family:var(--fm)">Directorio completo con datos</div></div><button class="btn btn-o btn-sm" onclick="showToast('Exportando a Excel...')">📋 Excel</button></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)"><div><div style="font-size:13.5px">Reporte de Estadísticas Generales</div><div style="font-size:10.5px;color:var(--ghost);font-family:var(--fm)">Dashboard completo del período</div></div><button class="btn btn-o btn-sm" onclick="showToast('Generando reporte...')">📊 PDF</button></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0"><div><div style="font-size:13.5px">Actas de Notas Finales</div><div style="font-size:10.5px;color:var(--ghost);font-family:var(--fm)">Formato oficial · Firma del maestro</div></div><button class="btn btn-o btn-sm" onclick="showToast('Generando actas...')">📑 PDF</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="card"><div class="ch"><div><div class="ct">Resumen del Período</div><div class="cs">Tendencia 2do. Período</div></div></div>
+      <div class="cb"><div style="height:240px;position:relative"><canvas id="ch-rep"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CONFIGURACIÓN ═══════════════ -->
+<div class="panel" id="panel-configuracion">
+  <div style="max-width:680px">
+    <div class="cfg-sec">
+      <div class="cfg-hd">🏫 Datos del Centro Educativo</div>
+      <div class="cfg-row"><div><div class="cfg-l">Nombre del Centro</div><div class="cfg-s" id="cfg-sn">Politécnico Mercedes María Lázala Mejía</div></div><button class="btn btn-o btn-sm" onclick="eCfg('sn')">Editar</button></div>
+      <div class="cfg-row"><div><div class="cfg-l">Distrito Educativo</div><div class="cfg-s" id="cfg-dist">Distrito 05-11 · La Romana</div></div><button class="btn btn-o btn-sm" onclick="eCfg('dist')">Editar</button></div>
+      <div class="cfg-row"><div><div class="cfg-l">Año Escolar</div><div class="cfg-s" id="cfg-year">2025–2026</div></div><button class="btn btn-o btn-sm" onclick="eCfg('year')">Editar</button></div>
+    </div>
+    <div class="cfg-sec">
+      <div class="cfg-hd">👤 Cuenta del Docente</div>
+      <div class="cfg-row"><div><div class="cfg-l">Nombre</div><div class="cfg-s" id="cfg-un">Prof. M. Paniagua</div></div><button class="btn btn-o btn-sm" onclick="eCfg('un')">Editar</button></div>
+      <div class="cfg-row"><div><div class="cfg-l">Cargo</div><div class="cfg-s" id="cfg-uc">Coordinador Técnico</div></div><button class="btn btn-o btn-sm" onclick="eCfg('uc')">Editar</button></div>
+    </div>
+    <div class="cfg-sec">
+      <div class="cfg-hd">⚙️ Preferencias del Sistema</div>
+      <div class="cfg-row"><div><div class="cfg-l">Modo Oscuro</div><div class="cfg-s">Cambiar tema de la interfaz</div></div><div class="toggle" id="tg-dark" onclick="toggleFromCfg()"></div></div>
+      <div class="cfg-row"><div><div class="cfg-l">Notificaciones de Asistencia</div><div class="cfg-s">Alertas automáticas por tardanzas/ausencias</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="cfg-row"><div><div class="cfg-l">Correos automáticos a padres</div><div class="cfg-s">Resumen semanal al tutor de cada estudiante</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      <div class="cfg-row"><div><div class="cfg-l">Asistente EduGest IA</div><div class="cfg-s">Mostrar botón del asistente inteligente</div></div><div class="toggle on" id="tg-chat" onclick="toggleFab()"></div></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+      <button class="btn btn-o" onclick="showToast('Sin cambios pendientes','w')">Descartar</button>
+      <button class="btn btn-g" onclick="saveCfg()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+  </div>
+</main>
+</div>
+
+<!-- ═══════════════ MODAL: NUEVO ESTUDIANTE ═══════════════ -->
+<div class="mov" id="m-stu">
+  <div class="modal">
+    <div class="mhd"><div class="mttl">➕ Registrar Nuevo Estudiante</div><button class="mcls" onclick="closeM('m-stu')">✕</button></div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Nombre(s)</label><input class="fi" id="m-n" type="text" placeholder="Juan Carlos"></div>
+      <div class="fg"><label class="fl">Apellido(s)</label><input class="fi" id="m-a" type="text" placeholder="Rodríguez Pérez"></div>
+    </div>
+    <div class="fg"><label class="fl">Cédula / Matrícula</label><input class="fi" id="m-c" type="text" placeholder="###-#######-#"></div>
+    <div class="fg3">
+      <div class="fg"><label class="fl">Grado</label><select class="fi fs" id="m-g"><option value="4to">4to. Grado</option><option value="5to" selected>5to. Grado</option><option value="6to">6to. Grado</option></select></div>
+      <div class="fg"><label class="fl">Tipo</label><select class="fi fs" id="m-t"><option value="tecnico" selected>Técnico Prof.</option><option value="general">General</option><option value="ciencias">Ciencias</option></select></div>
+      <div class="fg"><label class="fl">Sección</label><select class="fi fs" id="m-s"><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">Tutor / Padre o Madre</label><input class="fi" id="m-tu" type="text" placeholder="Nombre completo del tutor responsable"></div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Teléfono del Tutor</label><input class="fi" id="m-tel" type="tel" placeholder="+1 (809) 000-0000"></div>
+      <div class="fg"><label class="fl">Estado</label><select class="fi fs" id="m-e"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">Dirección (opcional)</label><input class="fi" id="m-dir" type="text" placeholder="Calle, sector, ciudad..."></div>
+    <div class="mft"><button class="btn btn-o" onclick="closeM('m-stu')">Cancelar</button><button class="btn btn-g" onclick="addStu()">Registrar Estudiante ✓</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><span id="t-i">✓</span><span id="t-m">Operación completada</span></div>
+
+<!-- ═══════════════ CHAT FAB ═══════════════ -->
+<button id="chat-fab" onclick="toggleChat()" title="Asistente EduGest IA">🎓</button>
+
+<div id="chat-panel">
+  <div class="c-hd">
+    <div class="c-hd-top">
+      <div class="c-av">🎓</div>
+      <div><div class="c-nm">Asistente EduGest</div><div class="c-st">IA Educativa · Datos en tiempo real</div></div>
+      <button class="c-cls" onclick="toggleChat()">✕</button>
+    </div>
+    <div class="c-ctx" id="c-ctx"></div>
+  </div>
+  <div class="c-msgs" id="c-msgs"></div>
+  <div class="c-sugs-wrap" id="c-sugs-wrap">
+    <div class="c-sugs-label">Sugerencias rápidas</div>
+    <div class="c-sugs">
+      <div class="c-sug" onclick="quickQ(this)">📉 Estudiantes en riesgo</div>
+      <div class="c-sug" onclick="quickQ(this)">📊 Promedio del grupo</div>
+      <div class="c-sug" onclick="quickQ(this)">📋 Registrar asistencia</div>
+      <div class="c-sug" onclick="quickQ(this)">👤 Agregar estudiante</div>
+      <div class="c-sug" onclick="quickQ(this)">📁 Exportar reportes</div>
+      <div class="c-sug" onclick="quickQ(this)">🏆 Top estudiantes</div>
+    </div>
+  </div>
+  <div class="c-inp-row">
+    <textarea class="c-inp" id="c-inp" placeholder="Pregúntame sobre el sistema..." rows="1" oninput="cInpChange(this)" onkeydown="cKey(event)"></textarea>
+    <button class="c-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+
+'use strict';
+const $=id=>document.getElementById(id);
+function v(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function set(id,txt){const el=document.getElementById(id);if(el)el.textContent=txt;}
+
+/* ══════════════════════════════════
+   APP STATE
+══════════════════════════════════ */
+const A = {
+  user:{nom:'',cargo:'',init:''},
+  school:{nom:'',dist:'',year:''},
+  dark:false, unread:5,
+  students:[],
+  charts:{},
+  chatOpen:false,
+  chatHist:[],
+  filters:{c:'all',t:'all',s:'all',e:'all',q:''}
+};
+
+/* ══════════════════════════════════
+   DATA
+══════════════════════════════════ */
+const BASE_STU = [
+  {id:'2026-001',nombre:'Ángel Espíritusanto',grado:'5to',tipo:'tecnico',sec:'A',asis:97,prom:91.2,est:'activo',tutor:'Carmen Espíritusanto',tel:'809-555-0101',trend:'↑'},
+  {id:'2026-002',nombre:'Yeufry Jerez',grado:'5to',tipo:'tecnico',sec:'A',asis:94,prom:85.3,est:'activo',tutor:'Rosa Jerez',tel:'809-555-0102',trend:'→'},
+  {id:'2026-003',nombre:'Carlos Martínez',grado:'5to',tipo:'tecnico',sec:'A',asis:64,prom:61.0,est:'riesgo',tutor:'José Martínez',tel:'809-555-0103',trend:'↓'},
+  {id:'2026-004',nombre:'Paola Guzmán',grado:'5to',tipo:'tecnico',sec:'A',asis:91,prom:88.7,est:'activo',tutor:'Ana Guzmán',tel:'809-555-0104',trend:'↑'},
+  {id:'2026-005',nombre:'Luis Féliz',grado:'5to',tipo:'tecnico',sec:'B',asis:88,prom:79.4,est:'activo',tutor:'Pedro Féliz',tel:'809-555-0105',trend:'→'},
+  {id:'2026-006',nombre:'Karina Rosario',grado:'5to',tipo:'tecnico',sec:'B',asis:95,prom:83.1,est:'activo',tutor:'María Rosario',tel:'809-555-0106',trend:'↑'},
+  {id:'2026-007',nombre:'Roberto Almonte',grado:'5to',tipo:'tecnico',sec:'B',asis:72,prom:70.2,est:'activo',tutor:'Carlos Almonte',tel:'809-555-0107',trend:'↓'},
+  {id:'2026-008',nombre:'Daniela Cruz',grado:'5to',tipo:'tecnico',sec:'C',asis:99,prom:94.5,est:'activo',tutor:'Juana Cruz',tel:'809-555-0108',trend:'↑'},
+  {id:'2026-009',nombre:'José Reyes',grado:'4to',tipo:'general',sec:'A',asis:81,prom:75.0,est:'activo',tutor:'Laura Reyes',tel:'809-555-0109',trend:'→'},
+  {id:'2026-010',nombre:'Ana Taveras',grado:'4to',tipo:'general',sec:'B',asis:90,prom:80.5,est:'activo',tutor:'Miguel Taveras',tel:'809-555-0110',trend:'↑'},
+  {id:'2026-011',nombre:'Pedro Sánchez',grado:'5to',tipo:'tecnico',sec:'C',asis:55,prom:58.0,est:'riesgo',tutor:'Luz Sánchez',tel:'809-555-0111',trend:'↓'},
+  {id:'2026-012',nombre:'Valentina Mora',grado:'5to',tipo:'tecnico',sec:'C',asis:93,prom:87.4,est:'activo',tutor:'Carmen Mora',tel:'809-555-0112',trend:'↑'},
+];
+A.students = [...BASE_STU];
+
+const ASIS_BASE = [
+  {n:'01',nombre:'Ángel Espíritusanto',sec:'A',est:'presente',obs:'—'},
+  {n:'02',nombre:'Yeufry Jerez',sec:'A',est:'presente',obs:'—'},
+  {n:'03',nombre:'Carlos Martínez',sec:'A',est:'ausente',obs:'Sin justificar'},
+  {n:'04',nombre:'Paola Guzmán',sec:'A',est:'tardanza',obs:'8:15 AM'},
+  {n:'05',nombre:'Luis Féliz',sec:'B',est:'presente',obs:'—'},
+  {n:'06',nombre:'Karina Rosario',sec:'B',est:'presente',obs:'—'},
+];
+
+const GDS = ['linear-gradient(135deg,#325878,#68386a)','linear-gradient(135deg,#3d7a50,#267070)','linear-gradient(135deg,#b58822,#b04030)','linear-gradient(135deg,#68386a,#325878)','linear-gradient(135deg,#267070,#3d7a50)','linear-gradient(135deg,#b04030,#b58822)'];
+const grd = i => GDS[i%GDS.length];
+const ini = n => n.split(' ').filter(p=>/^[A-Za-záéíóú]/i.test(p)).slice(0,2).map(p=>p[0]).join('').toUpperCase();
+
+/* ══════════════════════════════════
+   LOGIN
+══════════════════════════════════ */
+function doLogin(){
+  const n=v('l-nom')||'Docente', c=v('l-cargo')||'Maestro';
+  const s=v('l-school')||'Centro', d=v('l-dist')||'', y=v('l-year')||'2025–2026';
+  A.user={nom:n,cargo:c,init:n.split(' ').filter(p=>/^[A-Za-záéíóú]/i.test(p)).slice(0,2).map(p=>p[0]).join('').toUpperCase()||'DO'};
+  A.school={nom:s,dist:d,year:y};
+  const sn=s.length>26?s.substring(0,24)+'…':s;
+  set('sb-sn',sn); set('sb-ss',`${d} · ${y}`);
+  set('sb-av',A.user.init); set('sb-un',n); set('sb-ur',c);
+  const gr=n.startsWith('Prof')?n:`Prof. ${n.split(' ').slice(-1)[0]}`;
+  set('wb-g',`Bienvenido, ${gr}`); set('wb-s',`${sn} · ${d}`);
+  set('cfg-sn',s); set('cfg-dist',d); set('cfg-year',y); set('cfg-un',n); set('cfg-uc',c);
+  const now=new Date();
+  const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'], mons=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  set('wb-d',`${days[now.getDay()]}, ${now.getDate()} ${mons[now.getMonth()]}`);
+  $('login').style.cssText='display:none!important;opacity:0;pointer-events:none';
+  $('app').style.display='block';
+  setTimeout(()=>{buildStuList();buildAsisList();buildAnaTable();buildCalGrupoTable();countUp();initCharts();animProgs();initChatWelcome();},200);
+}
+function doLogout(){$('app').classList.remove('on');$('login').classList.remove('out');Object.values(A.charts).forEach(c=>{try{c.destroy()}catch(e){}});A.charts={};}
+
+/* ══════════════════════════════════
+   UTILS
+══════════════════════════════════ */
+
+
+/* ══════════════════════════════════
+   NAVIGATION
+══════════════════════════════════ */
+const PT={dashboard:'Dashboard',asistencia:'Control de Asistencia',calificaciones:'Calificaciones',mensajes:'Mensajes',estudiantes:'Directorio',analitica:'Analítica',horarios:'Horarios',reportes:'Reportes',configuracion:'Configuración'};
+const PC={dashboard:'Inicio',asistencia:'Asistencia > Diaria',calificaciones:'Calificaciones > Materias',mensajes:'Principal > Mensajes',estudiantes:'Gestión > Directorio',analitica:'Gestión > Analítica',horarios:'Gestión > Horarios',reportes:'Gestión > Reportes',configuracion:'Sistema > Configuración'};
+function go(el,id){
+  document.querySelectorAll('.ni').forEach(i=>i.classList.remove('on'));
+  if(el)el.classList.add('on');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  const panel=$('panel-'+id);
+  if(panel)panel.classList.add('on');
+  set('tb-t',PT[id]||id); set('tb-c',PC[id]||'');
+  closeNotif();
+  if(id==='analitica')initAnaCharts();
+  if(id==='reportes'&&!A.charts['rep'])initRepChart();
+}
+
+function swTab(el,id){
+  el.closest('.tab-row').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  const pre=id.replace(/-[^-]+$/,'-');
+  document.querySelectorAll(`[id^="${pre}"]`).forEach(t=>t.style.display='none');
+  const tgt=$(id);if(tgt)tgt.style.display='block';
+  if(id==='at-m'&&!A.charts['monthly'])initMonthly();
+  if(id==='at-stats'&&!A.charts['asis-trend'])initAsisTrend();
+}
+
+/* ══════════════════════════════════
+   COUNT UP + ANIMS
+══════════════════════════════════ */
+function countUp(){
+  document.querySelectorAll('[data-c]').forEach(el=>{
+    const t=+el.dataset.c, sf=el.dataset.s||''; let cur=0;
+    const tm=setInterval(()=>{cur=Math.min(cur+t/45,t);el.textContent=Math.round(cur)+sf;if(cur>=t)clearInterval(tm);},15);
+  });
+}
+function animProgs(){
+  document.querySelectorAll('.pb').forEach(b=>{const w=b.style.width;b.style.width='0%';setTimeout(()=>{b.style.width=w;},200);});
+}
+
+/* ══════════════════════════════════
+   CHARTS
+══════════════════════════════════ */
+const CD={responsive:true,maintainAspectRatio:false,animation:{duration:850,easing:'easeInOutCubic'}};
+const TS={color:'#a8977e',font:{size:9.5,family:'DM Mono'}};
+const GC='rgba(88,65,35,0.06)';
+
+function mk(id,type,data,opts){
+  const el=$(id); if(!el||A.charts[id])return;
+  A.charts[id]=new Chart(el,{type,data,options:{...CD,...opts}});
+}
+
+function initCharts(){
+  mk('ch-sem','bar',{labels:['L','M','X','J','V'],datasets:[{data:[80,92,75,88,91],backgroundColor:['rgba(61,122,80,.45)','rgba(61,122,80,.7)','rgba(181,136,34,.5)','rgba(50,88,120,.55)','rgba(61,122,80,.85)'],borderColor:['#3d7a50','#3d7a50','#b58822','#325878','#3d7a50'],borderWidth:1,borderRadius:4,borderSkipped:false}]},{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'%'}}},scales:{x:{grid:{color:GC},ticks:TS},y:{grid:{color:GC},ticks:{...TS,callback:v=>v+'%'},min:60,max:100}}});
+
+  mk('ch-rend','bar',{labels:['Prog. Web','Form. Lab.','Base Datos','Lengua','Matemáticas','Redes'],datasets:[{data:[96,91,84,72,68,55],backgroundColor:['rgba(61,122,80,.65)','rgba(61,122,80,.65)','rgba(50,88,120,.65)','rgba(181,136,34,.65)','rgba(181,136,34,.65)','rgba(176,64,48,.65)'],borderRadius:3,indexAxis:'y'}]},{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+' pts'}}},scales:{x:{grid:{color:GC},ticks:TS,min:0,max:100},y:{grid:{display:false},ticks:{...TS,font:{size:9,family:'DM Mono'}}}}});
+
+  mk('ch-tend','line',{labels:['Ago','Sep','Oct','Nov','Dic','Ene','Feb','Mar','Abr'],datasets:[{data:[71,73,74,72,75,76,77,75,78],borderColor:'#325878',backgroundColor:(ctx)=>{const g=ctx.chart.ctx.createLinearGradient(0,0,0,170);g.addColorStop(0,'rgba(50,88,120,.16)');g.addColorStop(1,'rgba(50,88,120,.01)');return g;},borderWidth:2,pointBackgroundColor:'#325878',pointBorderColor:'#f4efe6',pointBorderWidth:2,pointRadius:4,tension:.4,fill:true}]},{plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TS},y:{grid:{color:GC},ticks:TS,min:60,max:90}}});
+
+  mk('ch-donut','doughnut',{labels:['Pres.','Tard.','Ause.'],datasets:[{data:[258,8,18],backgroundColor:['rgba(61,122,80,.78)','rgba(181,136,34,.78)','rgba(176,64,48,.78)'],borderColor:['#3d7a50','#b58822','#b04030'],borderWidth:2,hoverOffset:5}]},{cutout:'70%',responsive:true,maintainAspectRatio:true,animation:{duration:750},plugins:{legend:{display:false}}});
+
+  mk('ch-dist','doughnut',{labels:['Excelente (90–100)','Bueno (80–89)','Regular (70–79)','En riesgo (<70)'],datasets:[{data:[18,35,28,19],backgroundColor:['rgba(61,122,80,.75)','rgba(50,88,120,.75)','rgba(181,136,34,.75)','rgba(176,64,48,.75)'],borderWidth:0}]},{cutout:'50%',responsive:true,maintainAspectRatio:false,animation:{duration:750},plugins:{legend:{position:'bottom',labels:{color:'#a8977e',font:{size:9.5,family:'DM Mono'},padding:9,boxWidth:9}}}});
+}
+
+function initMonthly(){
+  mk('ch-monthly','bar',{labels:['S1 (1–5 Abr)','S2 (7–11 Abr)','S3 (14–18 Abr)'],datasets:[{label:'Presentes',data:[261,254,258],backgroundColor:'rgba(61,122,80,.7)',borderRadius:3,stack:'s'},{label:'Tardanzas',data:[6,9,8],backgroundColor:'rgba(181,136,34,.7)',borderRadius:3,stack:'s'},{label:'Ausentes',data:[17,21,18],backgroundColor:'rgba(176,64,48,.7)',borderRadius:3,stack:'s'}]},{plugins:{legend:{position:'top',labels:{color:'#a8977e',font:{size:9.5,family:'DM Mono'},boxWidth:9}}},scales:{x:{stacked:true,grid:{color:GC},ticks:TS},y:{stacked:true,grid:{color:GC},ticks:TS}}});
+}
+
+function initAsisTrend(){
+  mk('ch-asis-trend','line',{labels:['Ago','Sep','Oct','Nov','Dic','Ene','Feb','Mar','Abr'],datasets:[{data:[88,87,89,85,90,88,91,87,91],label:'Asistencia %',borderColor:'#3d7a50',backgroundColor:'rgba(61,122,80,.08)',borderWidth:2,tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#3d7a50',pointBorderColor:'#f4efe6',pointBorderWidth:2}]},{plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TS},y:{grid:{color:GC},ticks:{...TS,callback:v=>v+'%'},min:70,max:100}}});
+}
+
+function initAnaCharts(){
+  mk('ch-secs','bar',{labels:['5-A','5-B','5-C','4-A','4-B'],datasets:[{label:'Promedio',data:[82.3,77.4,78.1,75.0,80.5],backgroundColor:['rgba(181,136,34,.7)','rgba(50,88,120,.7)','rgba(38,112,112,.7)','rgba(61,122,80,.7)','rgba(104,56,106,.7)'],borderRadius:4}]},{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+' pts'}}},scales:{x:{grid:{color:GC},ticks:TS},y:{grid:{color:GC},ticks:TS,min:60,max:100}}});
+  mk('ch-evo','line',{labels:['Ago','Sep','Oct','Nov','Dic','Ene','Feb','Mar','Abr'],datasets:[{label:'Promedio',data:[71,73,74,72,75,76,77,75,78],borderColor:'#325878',backgroundColor:'rgba(50,88,120,.07)',borderWidth:2,tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#325878',pointBorderColor:'#f4efe6',pointBorderWidth:2},{label:'Asistencia %',data:[88,87,89,85,90,88,91,87,91],borderColor:'#3d7a50',backgroundColor:'rgba(61,122,80,.07)',borderWidth:2,tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#3d7a50',pointBorderColor:'#f4efe6',pointBorderWidth:2}]},{plugins:{legend:{position:'top',labels:{color:'#a8977e',font:{size:9.5,family:'DM Mono'},boxWidth:9}}},scales:{x:{grid:{color:GC},ticks:TS},y:{grid:{color:GC},ticks:TS,min:60,max:100}}});
+}
+
+function initRepChart(){
+  mk('ch-rep','line',{labels:['Sem 1','Sem 2','Sem 3','Sem 4'],datasets:[{label:'Promedio',data:[76,78,77,80],borderColor:'#325878',backgroundColor:'rgba(50,88,120,.07)',borderWidth:2,tension:.4,fill:true,pointRadius:4,pointBackgroundColor:'#325878',pointBorderColor:'#f4efe6',pointBorderWidth:2},{label:'Asistencia',data:[89,87,91,null],borderColor:'#3d7a50',backgroundColor:'rgba(61,122,80,.07)',borderWidth:2,tension:.4,fill:true,pointRadius:4,pointBackgroundColor:'#3d7a50',pointBorderColor:'#f4efe6',pointBorderWidth:2}]},{plugins:{legend:{position:'top',labels:{color:'#a8977e',font:{size:9.5,family:'DM Mono'},boxWidth:9}}},scales:{x:{grid:{color:GC},ticks:TS},y:{grid:{color:GC},ticks:TS,min:60,max:100}}});
+}
+
+/* ══════════════════════════════════
+   ASISTENCIA
+══════════════════════════════════ */
+function buildAsisList(){
+  const tb=$('asis-tb'); if(!tb)return;
+  tb.innerHTML=ASIS_BASE.map(r=>{
+    const cl=r.est==='presente'?'vp':r.est==='ausente'?'va':'vt';
+    return `<tr><td style="font-family:var(--fm);color:var(--ghost);font-size:10px">${r.n}</td><td style="font-size:13px">${r.nombre}</td><td style="font-family:var(--fm);color:var(--ghost);font-size:11px">5-${r.sec}</td><td><select class="att ${cl}" onchange="updAtt(this)"><option value="presente" ${r.est==='presente'?'selected':''}>✓ Presente</option><option value="ausente" ${r.est==='ausente'?'selected':''}>✕ Ausente</option><option value="tardanza" ${r.est==='tardanza'?'selected':''}>⏰ Tardanza</option></select></td><td style="font-size:11.5px;color:var(--ghost)">${r.obs}</td></tr>`;
+  }).join('');
+}
+function updAtt(s){s.className='att '+(s.value==='presente'?'vp':s.value==='ausente'?'va':'vt');}
+function saveAtt(){showToast('✓ Asistencia guardada · '+new Date().toLocaleTimeString());}
+function exportAsis(){showToast('Generando planilla PDF...');}
+
+/* ══════════════════════════════════
+   STUDENTS
+══════════════════════════════════ */
+function buildStuList(){
+  const list=$('stu-list'); if(!list)return;
+  const f=A.filters;
+  const filt=A.students.filter(s=>{
+    if(f.c!=='all'&&s.grado!==f.c)return false;
+    if(f.t!=='all'&&s.tipo!==f.t)return false;
+    if(f.s!=='all'&&s.sec!==f.s)return false;
+    if(f.e!=='all'&&s.est!==f.e)return false;
+    if(f.q&&!s.nombre.toLowerCase().includes(f.q.toLowerCase()))return false;
+    return true;
+  });
+  set('stu-c',`${filt.length} estudiante${filt.length!==1?'s':''} encontrado${filt.length!==1?'s':''}`);
+  if(!filt.length){list.innerHTML='<div class="empty"><div class="empty-i">🔍</div><div class="empty-t">Sin resultados con los filtros aplicados.</div></div>';return;}
+  const eB=e=>e==='activo'?'<span class="badge bg">Activo</span>':e==='riesgo'?'<span class="badge br">⚠ Riesgo</span>':'<span class="badge bo">Inactivo</span>';
+  const aC=p=>p>=80?'var(--sage)':p>=70?'var(--slate)':'var(--rust)';
+  list.innerHTML=filt.map((s,i)=>`<div class="sr" onclick="showProf(${A.students.indexOf(s)})"><div class="av" style="background:${grd(i)};width:31px;height:31px;font-size:10.5px">${ini(s.nombre)}</div><div style="flex:1;min-width:0"><div class="sn">${s.nombre}</div><div class="sm">${s.grado.toUpperCase()} · ${s.tipo==='tecnico'?'Técnico':'General'} · Sec. ${s.sec} · ${s.id}</div></div><div style="text-align:right;flex-shrink:0"><div style="font-family:var(--fm);font-size:10px;color:var(--ghost);margin-bottom:1px">${s.asis}% asis.</div><div style="font-family:var(--fd);font-size:14px;font-weight:700;color:${aC(s.prom)}">${s.prom}</div></div>${eB(s.est)}</div>`).join('');
+}
+function showProf(idx){
+  const s=A.students[idx]; if(!s)return;
+  const aCol=s.prom>=80?'var(--sage)':s.prom>=70?'var(--slate)':'var(--rust)';
+  const asCol=s.asis>=90?'var(--sage)':s.asis>=75?'var(--slate)':'var(--rust)';
+  const eB=s.est==='activo'?'<span class="badge bg">Activo</span>':s.est==='riesgo'?'<span class="badge br">⚠ En Riesgo</span>':'<span class="badge bo">Inactivo</span>';
+  const tipoLabel=s.tipo==='tecnico'?'Técnico Profesional':s.tipo==='general'?'General':'Ciencias y Humanidades';
+  $('stu-prof').innerHTML=`<div class="ch"><div class="ct">Perfil del Estudiante</div><button class="btn btn-o btn-sm" onclick="showToast('Editar perfil próximamente')">Editar</button></div><div class="cb"><div style="display:flex;align-items:center;gap:12px;margin-bottom:15px;padding-bottom:13px;border-bottom:1px solid var(--line)"><div class="av" style="background:${grd(idx)};width:46px;height:46px;font-size:15px">${ini(s.nombre)}</div><div><div style="font-family:var(--fd);font-size:15.5px;font-weight:700;color:var(--ink)">${s.nombre}</div><div style="font-size:10.5px;color:var(--ghost);font-family:var(--fm);margin-top:2px">ID: ${s.id}</div><div style="margin-top:5px;display:flex;gap:5px;">${eB}</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;font-size:12px"><div style="color:var(--ghost);font-family:var(--fm)">Grado</div><div style="color:var(--ink2)">${s.grado.charAt(0).toUpperCase()+s.grado.slice(1)} Grado</div><div style="color:var(--ghost);font-family:var(--fm)">Tipo</div><div style="color:var(--ink2)">${tipoLabel}</div><div style="color:var(--ghost);font-family:var(--fm)">Sección</div><div style="color:var(--ink2)">Sección ${s.sec}</div><div style="color:var(--ghost);font-family:var(--fm)">Tutor</div><div style="color:var(--ink2)">${s.tutor}</div><div style="color:var(--ghost);font-family:var(--fm)">Teléfono</div><div style="color:var(--ink2)">${s.tel}</div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px"><div class="sc-mini"><div class="sc-v" style="color:${aCol}">${s.prom}</div><div class="sc-l">Promedio</div></div><div class="sc-mini"><div class="sc-v" style="color:${asCol}">${s.asis}%</div><div class="sc-l">Asistencia</div></div><div class="sc-mini"><div class="sc-v" style="color:var(--slate)">${s.trend}</div><div class="sc-l">Tendencia</div></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-o btn-sm" onclick="showToast('Mensaje al tutor de ${s.nombre}')">💬 Tutor</button><button class="btn btn-o btn-sm" onclick="go(document.querySelector(\'[onclick*=asistencia]\'),\'asistencia\')">📋 Asistencia</button><button class="btn btn-g btn-sm" onclick="showToast('Generando boleta de ${s.nombre}...')">📄 Boleta</button></div></div>`;
+  document.querySelectorAll('.sr').forEach(r=>r.classList.remove('sel'));
+  const vis=A.students.filter(ss=>{const f=A.filters;if(f.c!=='all'&&ss.grado!==f.c)return false;if(f.t!=='all'&&ss.tipo!==f.t)return false;if(f.s!=='all'&&ss.sec!==f.s)return false;if(f.e!=='all'&&ss.est!==f.e)return false;if(f.q&&!ss.nombre.toLowerCase().includes(f.q.toLowerCase()))return false;return true;});
+  const vi=vis.indexOf(s);
+  const rows=document.querySelectorAll('#stu-list .sr');
+  if(rows[vi])rows[vi].classList.add('sel');
+}
+function fC(el){document.querySelectorAll('#cf-c .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');A.filters.c=el.dataset.v;buildStuList();}
+function fT(el){document.querySelectorAll('#cf-t .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');A.filters.t=el.dataset.v;buildStuList();}
+function fS(el){document.querySelectorAll('#cf-s .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');A.filters.s=el.dataset.v;buildStuList();}
+function fE(el){el.closest('.chip-row').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');A.filters.e=el.dataset.v||'all';buildStuList();}
+function fStu(q){A.filters.q=q;buildStuList();}
+function gSearch(q){if(q.length>1){go(document.querySelector('[onclick*=estudiantes]'),'estudiantes');A.filters.q=q;buildStuList();}}
+
+/* ══════════════════════════════════
+   ANALYTICS TABLE
+══════════════════════════════════ */
+function buildAnaTable(){
+  const tb=$('ana-tb'); if(!tb)return;
+  const sorted=[...A.students].sort((a,b)=>b.prom-a.prom);
+  const aC=p=>p>=80?'var(--sage)':p>=70?'var(--slate)':'var(--rust)';
+  const asC=a=>a>=90?'var(--sage)':a>=75?'var(--slate)':'var(--rust)';
+  const tB=t=>t==='↑'?`<span style="color:var(--sage);font-weight:700">↑</span>`:t==='↓'?`<span style="color:var(--rust);font-weight:700">↓</span>`:`<span style="color:var(--ghost)">→</span>`;
+  tb.innerHTML=sorted.map((s,i)=>`<tr><td style="font-family:var(--fm);color:var(--ghost);font-size:10.5px">${i+1}</td><td><div class="av-row"><div class="av" style="background:${grd(i)};font-size:9.5px">${ini(s.nombre)}</div>${s.nombre}</div></td><td style="font-family:var(--fm);color:var(--ghost);font-size:11px">${s.grado.toUpperCase()}-${s.sec}</td><td style="font-family:var(--fm);font-size:11.5px;color:${asC(s.asis)}">${s.asis}%</td><td style="font-family:var(--fd);font-size:14px;font-weight:700;color:${aC(s.prom)}">${s.prom}</td><td style="font-size:15px">${tB(s.trend)}</td><td>${s.est==='activo'?'<span class="badge bg">Activo</span>':s.est==='riesgo'?'<span class="badge br">⚠ Riesgo</span>':'<span class="badge bo">Inactivo</span>'}</td></tr>`).join('');
+}
+
+function buildCalGrupoTable(){
+  const tb=$('cal-g-tb'); if(!tb)return;
+  const materias=[96,91,84,72,68,55];
+  tb.innerHTML=A.students.slice(0,8).map((s,i)=>{
+    const notas=materias.map(n=>Math.round(n+((i%3)-1)*4));
+    const avg=(notas.reduce((a,b)=>a+b,0)/notas.length).toFixed(1);
+    const aC=p=>p>=80?'var(--sage)':p>=70?'var(--slate)':'var(--rust)';
+    return `<tr><td style="font-family:var(--fm);color:var(--ghost);font-size:10px">${String(i+1).padStart(2,'0')}</td><td style="font-size:12.5px;font-weight:500">${s.nombre}</td>${notas.map(n=>`<td style="font-family:var(--fm);font-size:11.5px;color:${aC(n)};text-align:center">${n}</td>`).join('')}<td style="font-family:var(--fd);font-size:14px;font-weight:700;color:${aC(+avg)};text-align:center">${avg}</td></tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   MESSAGES
+══════════════════════════════════ */
+function openMsg(el,name,init,grad,sub,body){
+  if(el.classList.contains('unread')){
+    el.classList.remove('unread');
+    A.unread=Math.max(0,A.unread-1);
+    set('uc-t',A.unread>0?`${A.unread} sin leer`:'Todos leídos');
+    const nb=$('nb-m');
+    if(A.unread>0)nb.textContent=A.unread;else nb.style.display='none';
+  }
+  document.querySelectorAll('.mi').forEach(m=>m.classList.remove('sel'));
+  el.classList.add('sel');
+  $('msg-det').innerHTML=`<div class="ch"><div class="ct">📬 ${name}</div></div><div class="cb"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:13px;border-bottom:1px solid var(--line)"><div class="mav2" style="background:${grad};width:40px;height:40px">${init}</div><div><div style="font-weight:600;font-size:13.5px;color:var(--ink)">${name}</div><div style="font-size:10.5px;color:var(--ghost);font-family:var(--fm);margin-top:2px">${sub}</div></div></div><div style="font-size:13.5px;line-height:1.75;color:var(--ink2);margin-bottom:14px;white-space:pre-line">${body}</div><div class="rbox"><textarea placeholder="Escribir respuesta..."></textarea><div class="rbft"><button class="btn btn-o btn-sm">Descartar</button><button class="btn btn-g btn-sm" onclick="sendReply(this)">Enviar ✉</button></div></div></div>`;
+}
+function sendReply(btn){const ta=btn.closest('.rbox').querySelector('textarea');if(!ta.value.trim()){showToast('Escribe un mensaje primero','w');return;}ta.value='';showToast('✓ Respuesta enviada');}
+
+/* ══════════════════════════════════
+   ADD STUDENT
+══════════════════════════════════ */
+function addStu(){
+  const n=v('m-n'),a=v('m-a');
+  if(!n||!a){showToast('Completa nombre y apellido','w');return;}
+  A.students.unshift({id:`2026-${String(A.students.length+1).padStart(3,'0')}`,nombre:`${n} ${a}`,grado:v('m-g'),tipo:v('m-t'),sec:v('m-s'),asis:100,prom:0,est:v('m-e')||'activo',tutor:v('m-tu')||'Sin registrar',tel:v('m-tel')||'—',trend:'→'});
+  closeM('m-stu');buildStuList();buildAnaTable();
+  showToast(`✓ ${n} ${a} registrado/a exitosamente`);
+  ['m-n','m-a','m-c','m-tu','m-tel','m-dir'].forEach(id=>{const el=$(id);if(el)el.value='';});
+}
+
+/* ══════════════════════════════════
+   GRADES / CALCULADORAS
+══════════════════════════════════ */
+function updG(inp,id){const b=$(id);if(b)b.style.width=Math.min(Math.max(+inp.value||0,0),100)+'%';}
+function saveGrades(){showToast('✓ Calificaciones guardadas correctamente');}
+
+function calcProm(){
+  const nums=v('ci').split(',').map(x=>parseFloat(x.trim())).filter(x=>!isNaN(x)&&x>=0&&x<=100);
+  if(nums.length<1){showToast('Ingresa notas válidas (0–100)','w');return;}
+  const avg=(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(2);
+  const letter=+avg>=90?'A':+avg>=80?'B':+avg>=70?'C':+avg>=60?'D':'F';
+  const col=+avg>=80?'var(--sage)':+avg>=70?'var(--slate)':+avg>=60?'var(--gold)':'var(--rust)';
+  const cr=$('ci-res'),cp=$('ci-prom');
+  cp.style.color=col;cp.textContent=avg+' pts';
+  $('ci-res').querySelector('div').nextElementSibling.innerHTML=`📊 Basado en ${nums.length} nota${nums.length!==1?'s':''}: <strong>${nums.join(', ')}</strong><br>Calificación letra: <strong style="color:${col}">${letter}</strong> · ${+avg>=65?'✅ Aprobado':'❌ Reprobado'}`;
+  cr.style.display='block';
+}
+
+function calcStats(){
+  const nums=v('si2').split(',').map(x=>parseFloat(x.trim())).filter(x=>!isNaN(x)&&x>=0&&x<=100);
+  if(nums.length<2){showToast('Ingresa al menos 2 notas','w');return;}
+  const avg=nums.reduce((a,b)=>a+b,0)/nums.length;
+  const sorted=[...nums].sort((a,b)=>a-b);
+  const mid=Math.floor(sorted.length/2);
+  const med=sorted.length%2===0?(sorted[mid-1]+sorted[mid])/2:sorted[mid];
+  const mx=Math.max(...nums),mn=Math.min(...nums);
+  const apr=nums.filter(n=>n>=65).length;
+  set('st-prom',avg.toFixed(1));set('st-med',med.toFixed(1));
+  set('st-max',mx.toFixed(1));set('st-min',mn.toFixed(1));
+  const ana=$('st-ana');
+  if(ana)ana.innerHTML=`<strong>Análisis:</strong> De <strong>${nums.length}</strong> estudiantes, <span style="color:var(--sage)">${apr} aprobaron (${(apr/nums.length*100).toFixed(0)}%)</span> y <span style="color:var(--rust)">${nums.length-apr} no aprobaron</span>. ${avg>=75?'El grupo tiene un rendimiento <strong>satisfactorio</strong>.':avg>=65?'Rendimiento <strong>regular</strong>. Se recomienda refuerzo en materias débiles.':'Se recomienda <strong>intervención pedagógica urgente</strong>.'}`;
+  $('si-res').style.display='block';
+}
+
+/* ══════════════════════════════════
+   MODALS
+══════════════════════════════════ */
+function openM(id){$(id).classList.add('on');}
+function closeM(id){$(id).classList.remove('on');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('mov'))e.target.classList.remove('on');});
+
+/* ══════════════════════════════════
+   NOTIFICATIONS
+══════════════════════════════════ */
+function toggleNotif(){$('notif-panel').classList.toggle('on');}
+function closeNotif(){$('notif-panel').classList.remove('on');}
+document.addEventListener('click',e=>{if(!e.target.closest('#notif-panel')&&!e.target.closest('#notif-btn'))closeNotif();});
+
+/* ══════════════════════════════════
+   TOAST
+══════════════════════════════════ */
+let _tt;
+function showToast(msg,type='s'){
+  const t=$('toast'),ti=$('t-i'),tm=$('t-m');
+  ti.textContent=type==='w'?'⚠':'✓';tm.textContent=msg;
+  t.style.borderColor=type==='w'?'var(--gold)':'var(--sage2)';
+  t.style.color=type==='w'?'var(--gold2)':'#7abf8a';
+  clearTimeout(_tt);t.classList.add('on');
+  _tt=setTimeout(()=>t.classList.remove('on'),3000);
+}
+
+/* ══════════════════════════════════
+   THEME
+══════════════════════════════════ */
+function toggleTheme(){A.dark=!A.dark;applyTheme();$('theme-btn').textContent=A.dark?'☀️':'🌙';$('tg-dark').classList.toggle('on',A.dark);}
+function toggleFromCfg(){$('tg-dark').classList.toggle('on');A.dark=$('tg-dark').classList.contains('on');applyTheme();$('theme-btn').textContent=A.dark?'☀️':'🌙';}
+function applyTheme(){
+  const r=document.documentElement.style;
+  if(A.dark){r.setProperty('--bg','#181410');r.setProperty('--bg2','#201c17');r.setProperty('--bg3','#28231c');r.setProperty('--parch','#1c1813');r.setProperty('--cream','#181410');r.setProperty('--card','#201c17');r.setProperty('--top','rgba(24,20,16,.95)');r.setProperty('--ink','#ece4d4');r.setProperty('--ink2','#d2c8b4');r.setProperty('--ink3','#a08870');r.setProperty('--ghost','#685840');r.setProperty('--ghost2','#524535');r.setProperty('--line','rgba(255,215,160,.07)');r.setProperty('--line2','rgba(255,215,160,.13)');}
+  else{r.setProperty('--bg','#f4efe6');r.setProperty('--bg2','#ece6d8');r.setProperty('--bg3','#e1d9c8');r.setProperty('--parch','#faf7f0');r.setProperty('--cream','#f7f3ea');r.setProperty('--card','#f9f6ef');r.setProperty('--top','rgba(249,246,239,.95)');r.setProperty('--ink','#17140e');r.setProperty('--ink2','#3a3020');r.setProperty('--ink3','#6a5c45');r.setProperty('--ghost','#a8977e');r.setProperty('--ghost2','#c2b09a');r.setProperty('--line','rgba(88,65,35,.09)');r.setProperty('--line2','rgba(88,65,35,.18)');}
+}
+
+/* ══════════════════════════════════
+   CONFIG
+══════════════════════════════════ */
+function eCfg(f){
+  const M={'sn':['cfg-sn','sb-sn','Nombre del centro educativo: '],'dist':['cfg-dist',null,'Distrito educativo: '],'year':['cfg-year',null,'Año escolar: '],'un':['cfg-un','sb-un','Nombre del docente: '],'uc':['cfg-uc','sb-ur','Cargo del docente: ']}[f];
+  if(!M)return;
+  const val=window.prompt(M[2],$(M[0]).textContent);
+  if(val!==null&&val.trim()){set(M[0],val.trim());if(M[1])set(M[1],val.trim());}
+}
+function saveCfg(){showToast('✓ Configuración guardada');}
+function toggleFab(){$('tg-chat').classList.toggle('on');const on=$('tg-chat').classList.contains('on');$('chat-fab').style.display=on?'flex':'none';}
+
+/* ══════════════════════════════════
+   KNOWLEDGE BASE v2 — NLP ENGINE
+══════════════════════════════════ */
+const KB = {
+
+  /* ── Intent map: each intent has triggers + a handler ── */
+  intents: [
+
+    /* ── RIESGO ── */
+    {
+      id: 'riesgo',
+      triggers: ['riesgo','critico','bajo promedio','reprobado','en peligro','va mal','peor','problema academico'],
+      handler() {
+        const r = A.students.filter(s=>s.est==='riesgo');
+        if(!r.length) return KB.card(
+          '✅ Sin estudiantes en riesgo',
+          'Todos los estudiantes tienen promedio y asistencia dentro del rango aceptable. ¡Excelente trabajo de seguimiento!',
+          [{ label:'Analítica', icon:'📈', nav:'analitica' }],
+          []
+        );
+        const rows = r.map(s=>({
+          k: s.nombre,
+          v: `${s.prom} pts · ${s.asis}%`,
+          cls: 'bad'
+        }));
+        return KB.card(
+          `⚠️ ${r.length} estudiante${r.length>1?'s':''} en riesgo académico`,
+          `Estos estudiantes requieren intervención pedagógica urgente. Considera comunicarte con sus tutores y programar refuerzo escolar.`,
+          [
+            { label:'Ver en Directorio', icon:'👥', nav:'estudiantes' },
+            { label:'Mensajes a tutores', icon:'💬', nav:'mensajes' },
+            { label:'Ver Analítica', icon:'📈', nav:'analitica' }
+          ],
+          rows
+        );
+      }
+    },
+
+    /* ── PROMEDIO / NOTAS ── */
+    {
+      id: 'promedio_grupo',
+      triggers: ['promedio','nota','calificacion','rendimiento','media','resultado','como va el grupo'],
+      handler() {
+        const ps = A.students.map(s=>s.prom).filter(p=>p>0);
+        if(!ps.length) return KB.simple('No hay calificaciones registradas aún. Ve a **Calificaciones** para cargarlas.');
+        const avg = ps.reduce((a,b)=>a+b,0)/ps.length;
+        const mx = Math.max(...ps), mn = Math.min(...ps);
+        const apro = ps.filter(p=>p>=65).length;
+        const letter = avg>=90?'A':avg>=80?'B':avg>=70?'C':avg>=60?'D':'F';
+        return KB.card(
+          `📊 Resumen de calificaciones del grupo`,
+          `El grupo tiene un rendimiento ${avg>=80?'**excelente**':avg>=70?'**satisfactorio**':'**que requiere atención**'}. La nota de corte de aprobación es 65 puntos.`,
+          [{ label:'Ver Calificaciones', icon:'📊', nav:'calificaciones' },{ label:'Ver Analítica', icon:'📈', nav:'analitica' }],
+          [
+            { k:'Promedio general', v:`${avg.toFixed(1)} pts (${letter})`, cls: avg>=80?'good':avg>=65?'warn':'bad' },
+            { k:'Nota más alta', v:`${mx.toFixed(1)} pts`, cls:'good' },
+            { k:'Nota más baja', v:`${mn.toFixed(1)} pts`, cls: mn>=65?'warn':'bad' },
+            { k:'Aprobados', v:`${apro} / ${ps.length} (${(apro/ps.length*100).toFixed(0)}%)`, cls: apro/ps.length>=0.8?'good':'warn' },
+            { k:'En riesgo (<65)', v:`${ps.filter(p=>p<65).length} estudiantes`, cls: ps.filter(p=>p<65).length>0?'bad':'good' }
+          ]
+        );
+      }
+    },
+
+    /* ── TOP / RANKING ── */
+    {
+      id: 'ranking',
+      triggers: ['mejor','top','ranking','lider','primero','destacado','mas alto','excelente'],
+      handler() {
+        const top = [...A.students].sort((a,b)=>b.prom-a.prom).slice(0,5);
+        const medals = ['🥇','🥈','🥉','4️⃣','5️⃣'];
+        const rows = top.map((s,i)=>({ k:`${medals[i]} ${s.nombre}`, v:`${s.prom} pts`, cls:'good' }));
+        return KB.card(
+          '🏆 Top 5 estudiantes por promedio',
+          `El estudiante con mejor desempeño académico actualmente es **${top[0].nombre}** con ${top[0].prom} puntos. El ranking completo está en el módulo de Calificaciones.`,
+          [{ label:'Ver Calificaciones', icon:'📊', nav:'calificaciones' }],
+          rows
+        );
+      }
+    },
+
+    /* ── ASISTENCIA HOY ── */
+    {
+      id: 'asistencia_hoy',
+      triggers: ['asistencia hoy','presente hoy','ausente hoy','cuantos vinieron','quien falta hoy','asistio'],
+      handler() {
+        return KB.card(
+          '📋 Asistencia del día — 17 de abril',
+          `La asistencia de hoy está **por encima del promedio semanal** (91%). Solo hay 18 ausencias, de las cuales 3 están sin justificar.`,
+          [{ label:'Ir a Asistencia', icon:'📋', nav:'asistencia', primary:true }],
+          [
+            { k:'✅ Presentes', v:'258 (91%)', cls:'good' },
+            { k:'⏰ Tardanzas', v:'8 (3%)', cls:'warn' },
+            { k:'❌ Ausentes', v:'18 (6%)', cls:'bad' },
+            { k:'Sin justificar', v:'3', cls:'bad' }
+          ]
+        );
+      }
+    },
+
+    /* ── COMO REGISTRAR ASISTENCIA ── */
+    {
+      id: 'como_asistencia',
+      triggers: ['como registro','como marco','como paso lista','como anoto','pasar lista','marcar asistencia','registrar asistencia'],
+      handler() {
+        return KB.steps(
+          '📋 Cómo registrar asistencia',
+          [
+            { n:1, t:'Ve al módulo de Asistencia', d:'Haz clic en "Asistencia" en el menú lateral izquierdo.' },
+            { n:2, t:'Selecciona Vista Diaria', d:'La primera pestaña muestra la lista del día actual.' },
+            { n:3, t:'Marca el estado de cada alumno', d:'Usa el selector: ✓ Presente · ✕ Ausente · ⏰ Tardanza' },
+            { n:4, t:'Guarda los cambios', d:'Haz clic en el botón dorado "Guardar ✓" en la esquina derecha.' }
+          ],
+          [{ label:'Ir a Asistencia ahora', icon:'📋', nav:'asistencia', primary:true }]
+        );
+      }
+    },
+
+    /* ── COMO CARGAR NOTAS ── */
+    {
+      id: 'como_notas',
+      triggers: ['como cargo notas','como pongo nota','como ingreso calificacion','como subo nota','agregar nota','registrar nota'],
+      handler() {
+        return KB.steps(
+          '📊 Cómo cargar calificaciones',
+          [
+            { n:1, t:'Ve a Calificaciones', d:'Haz clic en "Calificaciones" en el menú lateral.' },
+            { n:2, t:'Pestaña "Por Materia"', d:'Aquí están todas las materias con barras de progreso.' },
+            { n:3, t:'Edita el campo numérico', d:'Haz clic en el campo de 2 dígitos junto a cada materia y escribe la nota (0–100).' },
+            { n:4, t:'La barra se actualiza', d:'El gráfico de barra se mueve automáticamente al cambiar el valor.' },
+            { n:5, t:'Guarda', d:'Presiona "Guardar ✓" para confirmar todos los cambios.' }
+          ],
+          [{ label:'Ir a Calificaciones ahora', icon:'📊', nav:'calificaciones', primary:true }]
+        );
+      }
+    },
+
+    /* ── AGREGAR ESTUDIANTE ── */
+    {
+      id: 'agregar_estudiante',
+      triggers: ['agregar estudiante','nuevo alumno','registrar estudiante','inscribir','añadir','matricular'],
+      handler() {
+        return KB.steps(
+          '👤 Cómo agregar un nuevo estudiante',
+          [
+            { n:1, t:'Abre el formulario', d:'Haz clic en "＋ Nuevo registro" (barra superior) o "+ Agregar" dentro de Estudiantes.' },
+            { n:2, t:'Completa los datos básicos', d:'Nombre, apellido y cédula/matrícula del estudiante.' },
+            { n:3, t:'Selecciona grado, tipo y sección', d:'Grado (4to/5to/6to) · Tipo (Técnico/General/Ciencias) · Sección (A/B/C).' },
+            { n:4, t:'Datos del tutor', d:'Nombre completo del padre/madre o tutor responsable y teléfono de contacto.' },
+            { n:5, t:'Registrar', d:'Haz clic en "Registrar Estudiante ✓". Aparecerá en el directorio inmediatamente.' }
+          ],
+          [{ label:'Abrir formulario ahora', icon:'👤', action:'openM("m-stu")', primary:true }]
+        );
+      }
+    },
+
+    /* ── CUANTOS ESTUDIANTES ── */
+    {
+      id: 'total_estudiantes',
+      triggers: ['cuantos','total estudiante','numero de alumno','cuántos alumnos','matriculados'],
+      handler() {
+        const t = A.students.length;
+        const g5 = A.students.filter(s=>s.grado==='5to').length;
+        const g4 = A.students.filter(s=>s.grado==='4to').length;
+        const g6 = A.students.filter(s=>s.grado==='6to').length;
+        const tec = A.students.filter(s=>s.tipo==='tecnico').length;
+        const r = A.students.filter(s=>s.est==='riesgo').length;
+        return KB.card(
+          `👥 Directorio — ${t} estudiantes registrados`,
+          `Puedes filtrar por grado, tipo de curso y sección en el módulo de **Estudiantes**. Los filtros son en tiempo real.`,
+          [{ label:'Ver Directorio', icon:'👥', nav:'estudiantes' }],
+          [
+            { k:'4to. Grado', v:`${g4} estudiantes`, cls:'good' },
+            { k:'5to. Grado', v:`${g5} estudiantes`, cls:'good' },
+            { k:'6to. Grado', v:`${g6} estudiantes`, cls:g6>0?'good':'warn' },
+            { k:'Técnico Profesional', v:`${tec}`, cls:'good' },
+            { k:'En riesgo académico', v:`${r}`, cls:r>0?'bad':'good' }
+          ]
+        );
+      }
+    },
+
+    /* ── SECCIÓN ESPECÍFICA ── */
+    {
+      id: 'seccion',
+      triggers: ['seccion a','seccion b','seccion c','grupo a','grupo b','grupo c','estudiantes de a','estudiantes de b','estudiantes de c'],
+      handler(q) {
+        const sec = /\bb\b|seccion b|grupo b/.test(q)?'B':/\bc\b|seccion c|grupo c/.test(q)?'C':'A';
+        const gr = A.students.filter(s=>s.sec===sec);
+        if(!gr.length) return KB.simple(`No hay estudiantes registrados en la Sección ${sec} aún.`);
+        const avg = gr.reduce((s,e)=>s+e.prom,0)/gr.length;
+        const avgA = gr.reduce((s,e)=>s+e.asis,0)/gr.length;
+        const r = gr.filter(s=>s.est==='riesgo').length;
+        const top = [...gr].sort((a,b)=>b.prom-a.prom)[0];
+        return KB.card(
+          `👥 Sección ${sec} — ${gr.length} estudiantes`,
+          `El mejor promedio de la sección es **${top.nombre}** con ${top.prom} pts. ${r>0?`⚠️ ${r} estudiante${r>1?'s':''} en riesgo.`:'✅ Sin estudiantes en riesgo.'}`,
+          [{ label:`Filtrar Sección ${sec}`, icon:'🔍', nav:'estudiantes' }],
+          [
+            { k:'Promedio del grupo', v:`${avg.toFixed(1)} pts`, cls:avg>=70?'good':'bad' },
+            { k:'Asistencia promedio', v:`${avgA.toFixed(0)}%`, cls:avgA>=85?'good':avgA>=75?'warn':'bad' },
+            { k:'Total estudiantes', v:`${gr.length}`, cls:'good' },
+            { k:'En riesgo', v:`${r}`, cls:r>0?'bad':'good' }
+          ]
+        );
+      }
+    },
+
+    /* ── MENSAJES ── */
+    {
+      id: 'mensajes',
+      triggers: ['mensaje','correo','padre','tutor','comunicacion','bandeja','notificacion'],
+      handler() {
+        return KB.card(
+          `💬 Módulo de Mensajes — ${A.unread} sin leer`,
+          `Tienes mensajes pendientes de padres/tutores y del Distrito Educativo. Responder puntualmente mejora la relación escuela-familia.`,
+          [{ label:'Ir a Mensajes', icon:'💬', nav:'mensajes', primary:true }],
+          [
+            { k:'Sin leer', v:`${A.unread} mensajes`, cls:A.unread>0?'warn':'good' },
+            { k:'Padres de alumnos', v:'3 mensajes', cls:'warn' },
+            { k:'Distrito 05-11', v:'1 circular', cls:'warn' },
+            { k:'Tiempo promedio respuesta', v:'Recomendado: <24h', cls:'good' }
+          ]
+        );
+      }
+    },
+
+    /* ── REPORTES ── */
+    {
+      id: 'reportes',
+      triggers: ['reporte','informe','pdf','excel','boleta','acta','minerd','exportar','descargar'],
+      handler() {
+        return KB.card(
+          '📁 Reportes disponibles para exportar',
+          'Todos los reportes siguen el formato oficial del MINERD. El informe de asistencia **vence el viernes 19 de abril**.',
+          [{ label:'Ir a Reportes', icon:'📁', nav:'reportes', primary:true }],
+          [
+            { k:'Informe de Asistencia', v:'MINERD-DAE-001 · PDF', cls:'warn' },
+            { k:'Boletas de Calificaciones', v:'PDF · Período 2', cls:'good' },
+            { k:'Listado de Estudiantes', v:'Excel', cls:'good' },
+            { k:'Estadísticas Generales', v:'PDF', cls:'good' },
+            { k:'Actas de Notas Finales', v:'PDF · Con firma', cls:'good' }
+          ]
+        );
+      }
+    },
+
+    /* ── HORARIOS ── */
+    {
+      id: 'horarios',
+      triggers: ['horario','clase','cuando tiene','que tiene','materia hoy','asignatura'],
+      handler() {
+        return KB.steps(
+          '📅 Horario semanal — 5to. Técnico',
+          [
+            { n:'7:00', t:'1ra hora', d:'Prog.Web · Mat · Form.Lab · Lengua · Base Datos (Lun–Vie)' },
+            { n:'8:00', t:'2da hora', d:'Mat · Prog.Web · BaseDatos · Form.Lab · Redes (Lun–Vie)' },
+            { n:'9:00', t:'☕ Receso', d:'9:00 a 9:20 AM — Receso estudiantil' },
+            { n:'9:20', t:'3ra hora', d:'Lengua · BaseDatos · Mat · Redes · Prog.Web (Lun–Vie)' },
+            { n:'10:20', t:'4ta hora', d:'Redes · Form.Lab · Lengua · Prog.Web · Form.Lab (Lun–Vie)' },
+            { n:'11:20', t:'5ta hora', d:'BaseDatos · Redes · Prog.Web · BaseDatos · Mat (Lun–Vie)' }
+          ],
+          [{ label:'Ver Horario Completo', icon:'📅', nav:'horarios' }]
+        );
+      }
+    },
+
+    /* ── ANALÍTICA ── */
+    {
+      id: 'analitica',
+      triggers: ['analitica','estadistica','grafica','grafico','dato','metrica','indicador','tasa'],
+      handler() {
+        return KB.card(
+          '📈 Panel de Analítica',
+          'La analítica combina datos de asistencia y calificaciones para ofrecerte una visión completa del grupo.',
+          [{ label:'Ir a Analítica', icon:'📈', nav:'analitica', primary:true }],
+          [
+            { k:'Índice de aprobación', v:'81% (+5% vs ant.)', cls:'good' },
+            { k:'Cumplimiento curricular', v:'94%', cls:'good' },
+            { k:'Tasa de retención', v:'98%', cls:'good' },
+            { k:'Mejor sección', v:'5-A (82.3 pts)', cls:'good' }
+          ]
+        );
+      }
+    },
+
+    /* ── CONFIGURACION ── */
+    {
+      id: 'configuracion',
+      triggers: ['configuracion','ajuste','cambiar nombre','editar datos','escuela','centro','dark mode','modo oscuro'],
+      handler() {
+        return KB.steps(
+          '⚙️ Configuración del sistema',
+          [
+            { n:'🏫', t:'Datos del Centro', d:'Cambia el nombre del centro educativo, distrito y año escolar.' },
+            { n:'👤', t:'Cuenta del Docente', d:'Actualiza tu nombre y cargo que aparecen en el sistema.' },
+            { n:'🌙', t:'Modo Oscuro', d:'Activa el tema oscuro desde aquí o con el botón 🌙 en la barra superior.' },
+            { n:'🔔', t:'Notificaciones', d:'Controla las alertas automáticas de asistencia y mensajes a padres.' }
+          ],
+          [{ label:'Ir a Configuración', icon:'⚙️', nav:'configuracion' }]
+        );
+      }
+    },
+
+    /* ── PERIODO / FECHAS ── */
+    {
+      id: 'periodo',
+      triggers: ['periodo','cuando termina','fecha','plazo','vence','proximo'],
+      handler() {
+        return KB.card(
+          '📅 Información del período actual',
+          '**Atención:** El informe de asistencia vence este viernes. Genera el PDF desde el módulo de Reportes.',
+          [{ label:'Generar informe ahora', icon:'📄', nav:'reportes', primary:true }],
+          [
+            { k:'Período actual', v:'2do. Período 2025–2026', cls:'good' },
+            { k:'Fecha de hoy', v:'17 de abril de 2026', cls:'good' },
+            { k:'⚠️ Informe asistencia', v:'Vence viernes 19 abr', cls:'bad' },
+            { k:'Reunión coordinadores', v:'Martes 22 abr · 9 AM', cls:'warn' },
+            { k:'Próximo período', v:'28 de abril', cls:'good' }
+          ]
+        );
+      }
+    },
+
+    /* ── BUSCAR ESTUDIANTE ── */
+    {
+      id: 'buscar',
+      triggers: ['buscar','encontrar','donde esta','localizar','perfil de'],
+      handler(q) {
+        // Try to find a student name in the query
+        const qn = q.replace(/buscar|encontrar|donde esta|perfil de/g,'').trim();
+        if(qn.length>3) {
+          const found = A.students.filter(s=>s.nombre.toLowerCase().includes(qn));
+          if(found.length===1) {
+            const s = found[0];
+            return KB.card(
+              `👤 ${s.nombre}`,
+              `Encontré al estudiante. Puedes ver su perfil completo haciendo clic en su nombre en el Directorio.`,
+              [{ label:'Ver en Directorio', icon:'👥', nav:'estudiantes' }],
+              [
+                { k:'Grado', v:`${s.grado.toUpperCase()} · Sec. ${s.sec}`, cls:'good' },
+                { k:'Tutor', v:s.tutor, cls:'good' },
+                { k:'Promedio', v:`${s.prom} pts`, cls:s.prom>=70?'good':'bad' },
+                { k:'Asistencia', v:`${s.asis}%`, cls:s.asis>=85?'good':'warn' },
+                { k:'Estado', v:s.est==='activo'?'Activo':'⚠️ Riesgo', cls:s.est==='activo'?'good':'bad' }
+              ]
+            );
+          } else if(found.length>1) {
+            const names = found.map(s=>`• ${s.nombre}`).join('\n');
+            return KB.simple(`Encontré ${found.length} coincidencias:\n${names}\n\n¿Puedes darme el nombre completo para ser más preciso?`);
+          }
+        }
+        return KB.steps(
+          '🔍 Cómo buscar un estudiante',
+          [
+            { n:1, t:'Búsqueda global', d:'Usa la barra ⌕ en la barra superior — escribe el nombre y serás redirigido al Directorio.' },
+            { n:2, t:'Filtros avanzados', d:'En el módulo Estudiantes, filtra por Grado, Tipo, Sección o Estado.' },
+            { n:3, t:'Ver perfil', d:'Haz clic en cualquier estudiante para ver su perfil con stats, tutor y acciones.' }
+          ],
+          [{ label:'Ir al Directorio', icon:'👥', nav:'estudiantes' }]
+        );
+      }
+    },
+
+    /* ── AYUDA GENERAL ── */
+    {
+      id: 'ayuda',
+      triggers: ['ayuda','help','que puedes','como funciona','para que sirves','que haces','capaz','utilidad','puede'],
+      handler() {
+        return KB.card(
+          '🎓 Asistente EduGest — Capacidades',
+          'Soy el asistente inteligente del sistema. Tengo acceso a todos los datos en tiempo real y puedo ayudarte con cualquier módulo.',
+          [],
+          [
+            { k:'📋 Asistencia', v:'Registrar, exportar, estadísticas', cls:'good' },
+            { k:'📊 Calificaciones', v:'Cargar notas, promedios, ranking', cls:'good' },
+            { k:'👥 Estudiantes', v:'Buscar, agregar, perfiles', cls:'good' },
+            { k:'💬 Mensajes', v:'Comunicación con padres', cls:'good' },
+            { k:'📁 Reportes', v:'PDFs MINERD, Excel', cls:'good' },
+            { k:'📈 Analítica', v:'Gráficos, métricas, tendencias', cls:'good' },
+            { k:'⚙️ Configuración', v:'Datos del centro, preferencias', cls:'good' }
+          ]
+        );
+      }
+    },
+
+  ], /* end intents */
+
+  /* ── RESPONSE BUILDERS ── */
+
+  card(title, text, actions=[], rows=[]) {
+    return { type:'card', title, text, actions, rows };
+  },
+  steps(title, steps=[], actions=[]) {
+    return { type:'steps', title, steps, actions };
+  },
+  simple(text, actions=[]) {
+    return { type:'simple', text, actions };
+  },
+
+  /* ── NLP SEARCH ENGINE ── */
+  search(rawQuery) {
+    const q = rawQuery.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[¿?¡!]/g,'').trim();
+
+    // Score each intent
+    let best = null, bestScore = 0;
+    for(const intent of this.intents) {
+      let score = 0;
+      for(const trig of intent.triggers) {
+        const t = trig.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+        if(q === t) { score += 10; break; }
+        if(q.startsWith(t)) score += 7;
+        else if(q.includes(t)) score += (t.split(' ').length * 2);
+        else {
+          // word-level match
+          const words = t.split(' ');
+          const matches = words.filter(w=>q.includes(w) && w.length>3).length;
+          if(matches) score += matches;
+        }
+      }
+      if(score > bestScore) { bestScore = score; best = intent; }
+    }
+
+    if(best && bestScore >= 2) {
+      return best.handler(q);
+    }
+    return null;
+  },
+
+  fallback(rawQuery) {
+    // Try to detect category from single words
+    const q = rawQuery.toLowerCase();
+    const hints = [];
+    if(q.length < 4) return { type:'simple', text:'Por favor escribe una pregunta más completa para poder ayudarte mejor.', actions:[] };
+
+    return {
+      type: 'simple',
+      text: `No encontré información exacta sobre **"${rawQuery}"**.\n\nIntenta reformular la pregunta o usa uno de estos temas:`,
+      actions: [
+        { label:'📉 Estudiantes en riesgo', action:'quickQ2("riesgo academico")' },
+        { label:'📊 Promedio del grupo', action:'quickQ2("promedio del grupo")' },
+        { label:'📋 Cómo registrar asistencia', action:'quickQ2("como registro asistencia")' },
+        { label:'👤 Agregar estudiante', action:'quickQ2("agregar estudiante")' },
+        { label:'🎓 Qué puedes hacer', action:'quickQ2("que puedes hacer")' }
+      ]
+    };
+  }
+};
+
+/* ══════════════════════════════════
+   CHAT ENGINE v2
+══════════════════════════════════ */
+
+function openChat(){if(!A.chatOpen)toggleChat();}
+
+function toggleChat(){
+  A.chatOpen=!A.chatOpen;
+  const panel=document.getElementById('chat-panel');
+  const fab=document.getElementById('chat-fab');
+  panel.classList.toggle('on',A.chatOpen);
+  fab.classList.remove('pulse');
+  fab.querySelector('.fab-badge') && fab.querySelector('.fab-badge').remove();
+  if(A.chatOpen && document.getElementById('c-msgs').children.length===0) {
+    updateCtxChips();
+    initChatWelcome();
+  }
+}
+
+function updateCtxChips(){
+  const ctx = document.getElementById('c-ctx');
+  if(!ctx) return;
+  const r = A.students.filter(s=>s.est==='riesgo').length;
+  const ps = A.students.map(s=>s.prom).filter(p=>p>0);
+  const avg = ps.length ? (ps.reduce((a,b)=>a+b,0)/ps.length).toFixed(1) : '—';
+  ctx.innerHTML = [
+    `<div class="c-ctx-chip">👥 <span>${A.students.length}</span> estudiantes</div>`,
+    `<div class="c-ctx-chip">📊 Prom. <span>${avg}</span></div>`,
+    `<div class="c-ctx-chip">${r>0?'⚠️':'✅'} <span>${r}</span> riesgo</div>`,
+    `<div class="c-ctx-chip">✉️ <span>${A.unread}</span> mensajes</div>`,
+  ].join('');
+}
+
+function initChatWelcome(){
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour<12?'Buenos días':hour<18?'Buenas tardes':'Buenas noches';
+  const userName = A.user.nom ? A.user.nom.split(' ').slice(-1)[0] : 'profe';
+  addBotMsg({
+    type:'card',
+    title:`${greeting}, ${userName} 👋`,
+    text:`Soy el **Asistente EduGest**, tu guía inteligente.\n\nTengo acceso en tiempo real a los datos del sistema. Puedes preguntarme sobre estudiantes, calificaciones, asistencia, reportes y más. También puedo guiarte paso a paso para usar cualquier módulo.`,
+    actions:[],
+    rows:[
+      { k:'Estudiantes registrados', v:`${A.students.length}`, cls:'good' },
+      { k:'En riesgo académico', v:`${A.students.filter(s=>s.est==='riesgo').length}`, cls: A.students.filter(s=>s.est==='riesgo').length>0?'bad':'good' },
+      { k:'Mensajes sin leer', v:`${A.unread}`, cls:A.unread>0?'warn':'good' }
+    ]
+  });
+}
+
+function addBotMsg(result){
+  const cont = document.getElementById('c-msgs');
+  const wrap = document.createElement('div');
+  wrap.className = 'c-msg bot';
+
+  let inner = '';
+
+  if(result.type === 'card') {
+    inner += `<div class="c-bubble">`;
+    inner += `<div style="font-family:var(--fd);font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:6px">${result.title}</div>`;
+    if(result.text) inner += `<div style="font-size:12.5px;line-height:1.6;margin-bottom:${result.rows.length?'8px':'0'}">${mdParse(result.text)}</div>`;
+    if(result.rows.length) {
+      inner += `<div class="c-data-card">`;
+      for(const row of result.rows) {
+        inner += `<div class="c-data-row"><span class="c-data-key">${row.k}</span><span class="c-data-val ${row.cls||''}">${row.v}</span></div>`;
+      }
+      inner += `</div>`;
+    }
+    if(result.actions.length) {
+      inner += `<div class="c-acts">`;
+      for(const a of result.actions) {
+        const cls = a.primary ? 'c-act primary' : 'c-act';
+        const onclick = a.nav ? `chatNav('${a.nav}')` : a.action;
+        inner += `<button class="${cls}" onclick="${onclick}">${a.icon||''} ${a.label}</button>`;
+      }
+      inner += `</div>`;
+    }
+    inner += `</div>`;
+
+  } else if(result.type === 'steps') {
+    inner += `<div class="c-bubble">`;
+    inner += `<div style="font-family:var(--fd);font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:8px">${result.title}</div>`;
+    inner += `<div style="display:flex;flex-direction:column;gap:8px">`;
+    for(const s of result.steps) {
+      inner += `<div style="display:flex;gap:9px;align-items:flex-start">
+        <div style="width:22px;height:22px;border-radius:50%;background:var(--gold-bg);border:1px solid rgba(181,136,34,.3);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:10px;color:var(--gold);flex-shrink:0;margin-top:1px">${s.n}</div>
+        <div><div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:1px">${s.t}</div><div style="font-size:12px;color:var(--ghost)">${s.d}</div></div>
+      </div>`;
+    }
+    inner += `</div>`;
+    if(result.actions.length) {
+      inner += `<div class="c-acts" style="margin-top:10px">`;
+      for(const a of result.actions) {
+        const cls = a.primary ? 'c-act primary' : 'c-act';
+        const onclick = a.nav ? `chatNav('${a.nav}')` : a.action||'';
+        inner += `<button class="${cls}" onclick="${onclick}">${a.icon||''} ${a.label}</button>`;
+      }
+      inner += `</div>`;
+    }
+    inner += `</div>`;
+
+  } else { /* simple */
+    inner += `<div class="c-bubble">${mdParse(result.text)}`;
+    if(result.actions && result.actions.length) {
+      inner += `<div class="c-acts" style="margin-top:9px">`;
+      for(const a of result.actions) {
+        const onclick = a.nav?`chatNav('${a.nav}')`:a.action||'';
+        inner += `<button class="c-act" onclick="${onclick}">${a.label}</button>`;
+      }
+      inner += `</div>`;
+    }
+    inner += `</div>`;
+  }
+
+  const ts = new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+  inner += `<div class="c-meta">EduGest IA · ${ts}</div>`;
+  wrap.innerHTML = inner;
+  cont.appendChild(wrap);
+  cont.scrollTop = cont.scrollHeight;
+}
+
+function addUserMsg(text){
+  const cont = document.getElementById('c-msgs');
+  const wrap = document.createElement('div');
+  wrap.className = 'c-msg user';
+  wrap.innerHTML = `<div class="c-bubble">${escHtml(text)}</div>`;
+  cont.appendChild(wrap);
+  cont.scrollTop = cont.scrollHeight;
+  // hide suggestions after user interacts
+  const sw = document.getElementById('c-sugs-wrap');
+  if(sw) sw.style.display='none';
+}
+
+function showTypingDots(){
+  const cont = document.getElementById('c-msgs');
+  const d = document.createElement('div');
+  d.className = 'c-typing'; d.id = 'c-typing';
+  d.innerHTML = '<div class="td"></div><div class="td"></div><div class="td"></div>';
+  cont.appendChild(d);
+  cont.scrollTop = cont.scrollHeight;
+}
+function hideTypingDots(){ const t=document.getElementById('c-typing'); if(t)t.remove(); }
+
+function sendChat(){
+  const inp = document.getElementById('c-inp');
+  const msg = inp.value.trim();
+  if(!msg) return;
+  inp.value = '';
+  const cc = document.getElementById('c-cc');
+  if(cc) cc.textContent = '';
+  processMsg(msg);
+}
+
+function quickQ(el){
+  // strip emoji prefix
+  const text = el.textContent.replace(/^[\p{Emoji}\s]+/u,'').trim();
+  processMsg(text);
+}
+function quickQ2(text){ processMsg(text); }
+
+function processMsg(msg){
+  addUserMsg(msg);
+  showTypingDots();
+  // slight delay for realism
+  const delay = 300 + Math.random()*400;
+  setTimeout(()=>{
+    hideTypingDots();
+    const result = KB.search(msg) || KB.fallback(msg);
+    addBotMsg(result);
+    updateCtxChips();
+  }, delay);
+}
+
+function chatNav(id){
+  // close chat, navigate
+  const navEl = document.querySelector(`.ni[onclick*="${id}"]`);
+  go(navEl, id);
+  showToast(`Navegando a ${id.charAt(0).toUpperCase()+id.slice(1)}`);
+}
+
+function mdParse(text){
+  return text
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`(.*?)`/g,'<code>$1</code>')
+    .replace(/\n/g,'<br>');
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function cInpChange(el){
+  const len = el.value.length;
+  const cc = document.getElementById('c-cc');
+  if(cc) cc.textContent = len>0 ? len+'/500':'';
+  const btn = document.getElementById('c-send-btn');
+  if(btn) btn.disabled = len===0;
+  // auto resize
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,90)+'px';
+}
+
+function cKey(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}
+}
+</script>
+</body>
+</html>
